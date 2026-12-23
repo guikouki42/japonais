@@ -16,6 +16,7 @@
     "contenu": "tsx packages/outils-contenu/src/cli.ts"
   },
   "devDependencies": {
+    "ts-fsrs": "^5.4.2",
     "typescript": "^5.9.0",
     "vitest": "^5.1.2"
   }

@@ -22,3 +22,10 @@ Choix techniques :
 
 ## Écart connu avec la spécification
 - Aucun à ce jour.
+
+## Jalon 2 — étude simple vs FSRS (2026-12-23)
+
+`ts-fsrs` 5.4.2 (MIT) est une **devDependency** utilisée seulement par `packages/outils-contenu/src/fsrs-etude.ts` ; elle n'entre pas dans l'application ni dans le domaine.
+Simulation (300 cartes, 120 jours, 10 nouvelles/jour, 3 graines, FSRS sans fuzz) : rappel moyen simple 0,808–0,820 contre FSRS 0,805–0,809 ; révisions simple 6 912–7 364 contre FSRS 7 681–8 050.
+Lecture honnête : **aucune différence démontrable** ici, car l'apprenant simulé est une hypothèse (oubli exponentiel) qui ne favorise aucun des deux. Cette étude ne tranche pas.
+Recommandation : garder le planificateur simple en V1 ; comparer sur le **journal réel** après quelques semaines (le journal contient déjà tout le nécessaire, dont `recall_predit`). Décision finale : l'utilisateur.
