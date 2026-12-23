@@ -54,3 +54,18 @@ export function Fiche({ mot, etude }: { mot: Lexeme; etude?: string }) {
   );
 }
 
+
+/** Extrait du dictionnaire. Le français n'y est pas relié à un sens anglais précis : il est donc présenté à part. */
+export function Dictionnaire({ mot }: { mot: Lexeme }) {
+  const x = mot.dictionnaire;
+  if (!x) return null;
+  return (
+    <div class="bloc">
+      <h3>Dictionnaire</h3>
+      {x.fr && <p>{x.fr.join(", ")}</p>}
+      <p class="discret">Sens en anglais</p>
+      <ol class="sens-dico" lang="en">{x.en.map((g, i) => <li key={i}>{g.join(", ")}</li>)}</ol>
+      <p class="discret">{x.source}, entrée {x.id}</p>
+    </div>
+  );
+}

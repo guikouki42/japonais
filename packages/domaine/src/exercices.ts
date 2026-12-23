@@ -15,7 +15,7 @@ export function melanger<T>(t: readonly T[], alea: Alea): T[] {
 }
 
 export const glosesDe = (m: Lexeme): string[] => m.sens.flatMap((s) => s.gloses.fr ?? s.gloses.en ?? []);
-export const texteGloses = (m: Lexeme): string => m.sens.map((s) => (s.gloses.fr ?? s.gloses.en ?? []).join(", ")).filter(Boolean).join(" ; ");
+export const texteGloses = (m: Lexeme): string => m.sens.map((s) => (s.gloses.fr?.length ? s.gloses.fr.join(", ") : s.gloses.en?.length ? `${s.gloses.en.join(", ")} (en anglais)` : "")).filter(Boolean).join(" ; ");
 const clesGloses = (m: Lexeme): Set<string> => new Set(glosesDe(m).flatMap((g) => [normaliserTexte(g), normaliserTexte(sansParentheses(g))]).filter(Boolean));
 
 /** Famille grossière : un QCM qui mélange verbes et noms se devine sans connaître le mot. */

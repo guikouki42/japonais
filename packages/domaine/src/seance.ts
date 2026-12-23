@@ -28,6 +28,9 @@ const estGrammaire = (n: Notion): n is Grammaire => n.type === "grammaire";
 /** Une source de nouveautés : une unité de parcours ou une liste ordonnée, d'un seul type (mots ou grammaire). */
 export interface Source { id: string; titre: string; type: "mots" | "grammaire"; notions: string[] }
 
+/** Listes de cours d'abord, puis N5, N4… jusqu'à N1. */
+const niveauDeListe = (id: string): number => { const n = /n([1-5])$/.exec(id); return n ? 6 - Number(n[1]) : 0; };
+
 export function sourcesDeNouveautes(notions: readonly Notion[], parcours: readonly Parcours[]): Source[] {
   const sortie: Source[] = [];
   for (const type of ["mots", "grammaire"] as const) {
@@ -35,10 +38,10 @@ export function sourcesDeNouveautes(notions: readonly Notion[], parcours: readon
     for (const p of parcours) for (const u of p.unites) sortie.push({ id: `unite:${u.id}`, titre: u.titre, type, notions: u.notions.filter((id) => eligibles.has(id)) });
     const listes = new Map<string, (Lexeme | Grammaire)[]>();
     for (const n of eligibles.values()) if (n.liste) listes.set(n.liste.id, [...(listes.get(n.liste.id) ?? []), n]);
-    for (const [id, l] of [...listes].sort(([x], [y]) => comparerChaines(x, y))) {
+    for (const [id, l] of [...listes].sort(([x], [y]) => niveauDeListe(x) - niveauDeListe(y) || comparerChaines(y, x))) {
       const nom = id.replace(/^proto-/, "").replace(/-/g, " ");
       l.sort((x, y) => x.liste!.rang - y.liste!.rang || comparerChaines(x.id, y.id));
-      sortie.push({ id: `liste:${id}`, titre: nom.charAt(0).toUpperCase() + nom.slice(1), type, notions: l.map((n) => n.id) });
+      sortie.push({ id: `liste:${id}`, titre: nom.startsWith("jlpt ") ? nom.toUpperCase() : nom.charAt(0).toUpperCase() + nom.slice(1), type, notions: l.map((n) => n.id) });
     }
   }
   return sortie.filter((s) => s.notions.length > 0);

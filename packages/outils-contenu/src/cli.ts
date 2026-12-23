@@ -6,11 +6,15 @@
  *   contenu nouvel-id <w|x|g|s> [nombre] [--registre contenu/registre-ids.txt]
  *   contenu statistiques <paquet.json>
  *   contenu construire <source.json> <sortie.json> [--ids ids.json] [--registre contenu/registre-ids.txt]
+ *   contenu enrichir <paquet.json> <jmdict-all.json> <sortie.json> --version X.Y.Z
+ *   contenu importer-jlpt <dossier vocab> <jmdict-all.json> <sortie.json> --version X.Y.Z [--sauf paquet.json]…
  *   contenu controler-site <dossier construit>   (refuse tout contenu de cours : le site ne publie que du code)
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { validerStructure, type Paquet } from "@japonais/schemas";
+import { cleMot } from "@japonais/domaine";
+import { construireJlpt, enrichirPaquet, type Jmdict, type MotJlpt } from "./jmdict";
 import { nouvelId } from "./ids";
 import { trouverContenuDeCours } from "./public";
 import { statistiques, validerContenu } from "./valider";
@@ -94,6 +98,26 @@ switch (commande) {
     console.log(`${v.paquet.notions.length} notions ; ${r.nouveaux.length} nouvel(s) identifiant(s) attribué(s).`);
     break;
   }
+  case "enrichir": {
+    const [entree, dico, sortie] = positionnels;
+    const version = option("version")[0];
+    if (!entree || !dico || !sortie || !version) { console.error("Usage : contenu enrichir <paquet.json> <jmdict-all.json> <sortie.json> --version X.Y.Z"); process.exit(2); }
+    const { paquet, rapport } = enrichirPaquet(lirePaquet(entree), JSON.parse(readFileSync(dico, "utf8")) as Jmdict, version);
+    writeFileSync(sortie, JSON.stringify(paquet) + "\n", "utf8");
+    console.log(JSON.stringify(rapport, null, 2));
+    break;
+  }
+  case "importer-jlpt": {
+    const [dossier, dico, sortie] = positionnels;
+    const version = option("version")[0];
+    if (!dossier || !dico || !sortie || !version) { console.error("Usage : contenu importer-jlpt <OpenJLPT/data/json/vocab> <jmdict-all.json> <sortie.json> --version X.Y.Z [--sauf paquet.json]…"); process.exit(2); }
+    const exclus = new Set(option("sauf").flatMap((f) => lirePaquet(f).notions.flatMap((n) => (n.type === "mot" || n.type === "expression" ? [cleMot(n)] : []))));
+    const listes = ["n5", "n4", "n3", "n2", "n1"].flatMap((n) => JSON.parse(readFileSync(`${dossier}/${n}.json`, "utf8")) as MotJlpt[]);
+    const { paquet, rapport } = construireJlpt(listes, JSON.parse(readFileSync(dico, "utf8")) as Jmdict, exclus, version);
+    writeFileSync(sortie, JSON.stringify(paquet) + "\n", "utf8");
+    console.log(JSON.stringify(rapport, null, 2));
+    break;
+  }
   case "statistiques": {
     const [fichier] = positionnels;
     if (!fichier) { console.error("Usage : contenu statistiques <paquet.json>"); process.exit(2); }
@@ -101,6 +125,6 @@ switch (commande) {
     break;
   }
   default:
-    console.error("Commandes : valider, convertir-prototype, construire, nouvel-id, statistiques");
+    console.error("Commandes : valider, convertir-prototype, construire, nouvel-id, statistiques, enrichir, importer-jlpt, controler-site");
     process.exit(2);
 }

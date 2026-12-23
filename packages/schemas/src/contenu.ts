@@ -92,6 +92,8 @@ export const Lexeme = z.strictObject({
   morphologie: z.strictObject({ classe: z.string() }).optional(),
   acceptees: z.strictObject({ graphies: z.array(IdLocal).optional(), lectures: z.array(IdLocal).optional() }).optional(),
   etudes: z.array(Etude),
+  /** Extrait du dictionnaire, montré à titre de référence : sens anglais numérotés, français non aligné sur ces sens. */
+  dictionnaire: z.strictObject({ source: Texte, id: Texte, en: z.array(z.array(Texte)), fr: z.array(Texte).optional() }).optional(),
 });
 export type Lexeme = z.infer<typeof Lexeme>;
 

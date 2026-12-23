@@ -31,6 +31,16 @@ export function indexerAmbiguite(lexemes: readonly Lexeme[], langue: "fr" | "en"
   return index;
 }
 
+/**
+ * Ambiguïté réduite aux mots étudiés : avec 8 000 mots installés, presque toute glose est partagée, mais seul un synonyme déjà
+ * étudié peut être confondu. Un synonyme inconnu tapé quand même reste une réponse neutre (« synonyme valide »).
+ */
+export function ambiguiteEtudiee(index: ReadonlyMap<string, ReadonlySet<string>>, etudies: ReadonlySet<string>): Map<string, Set<string>> {
+  const sortie = new Map<string, Set<string>>();
+  for (const [cle, ids] of index) { const s = new Set([...ids].filter((id) => etudies.has(id))); if (s.size > 1) sortie.set(cle, s); }
+  return sortie;
+}
+
 export type ModeEvoquer = "objectif" | "auto_seulement";
 
 /** Une carte `evoquer` est objective seulement si aucune de ses gloses n'est partagée, ou si elle porte une désambiguïsation. */

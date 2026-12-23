@@ -1,7 +1,7 @@
 /** Tout ce qu'une séance doit lire dans la base, chargé une fois (les règles sont dans `@japonais/domaine`). */
 import type { Base } from "@japonais/donnees";
 import {
-  composerFile, estLexeme, indexerTrous, motsDeMemeGlose, NOUVELLES_PAR_JOUR, sauvegardeConseillee, sourcesDeNouveautes, statutSuffisant, TAILLES,
+  ambiguiteEtudiee, composerFile, estLexeme, notionsEtudiees, indexerTrous, motsDeMemeGlose, NOUVELLES_PAR_JOUR, sauvegardeConseillee, sourcesDeNouveautes, statutSuffisant, TAILLES,
   type EtatCarte, type FileSeance, type ModeSeance, type Source, type SurchargeEffective,
 } from "@japonais/domaine";
 import type { Grammaire, Lexeme, Phrase, Relation, Statut, Unite } from "@japonais/schemas";
@@ -16,6 +16,8 @@ export interface DonneesEtude {
   relations: Relation[];
   trous: ReturnType<typeof indexerTrous>;
   ambigu: Map<string, Set<string>>;
+  /** Même index, réduit aux mots déjà étudiés : décide si la saisie est possible. */
+  ambigu_etudie: Map<string, Set<string>>;
   etats: Map<string, EtatCarte>;
   surcharges: Map<string, Surcharge>;
   sources: Source[];
@@ -78,5 +80,5 @@ export async function chargerEtude(base: Base): Promise<DonneesEtude> {
     suspendues: new Set([...surcharges.values()].flatMap((s) => s.cartes_suspendues ?? [])),
     decoder_partout, nouvelles_par_jour, taille: TAILLES[mode], maintenant: Date.now(), decalage_min: decalageLocal(),
   });
-  return { lexemes, grammaires, phrases, relations, trous, ambigu, etats, surcharges, sources, source, source_grammaire, mode, nouvelles_par_jour, decoder_partout, a_etudier, proches, file, statut_minimal, sauvegarder, reglages, unites: parcours.flatMap((p) => p.unites) };
+  return { lexemes, grammaires, phrases, relations, trous, ambigu, ambigu_etudie: ambiguiteEtudiee(ambigu, notionsEtudiees(etats)), etats, surcharges, sources, source, source_grammaire, mode, nouvelles_par_jour, decoder_partout, a_etudier, proches, file, statut_minimal, sauvegarder, reglages, unites: parcours.flatMap((p) => p.unites) };
 }

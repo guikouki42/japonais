@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Lexeme } from "@japonais/schemas";
-import { apercuDelais, appliquerTentative, composerFile, etatInitialCarte, HEURE, JOUR, MINUTE, planificateurSimple, revientDansLaSeance, sourcesDeNouveautes, espacer, qcmSens, poserTrou, carteDuTrou, indexerTrous, exercicesPossibles, corrigerSaisie, motsProches, ajouterLecture, indexerAmbiguite, modeEvoquer, etiquetteCarte, romajiVersKana, type EtatCarte } from "./index";
+import { apercuDelais, appliquerTentative, composerFile, etatInitialCarte, HEURE, JOUR, MINUTE, planificateurSimple, revientDansLaSeance, sourcesDeNouveautes, espacer, qcmSens, poserTrou, carteDuTrou, indexerTrous, exercicesPossibles, corrigerSaisie, motsProches, ajouterLecture, ambiguiteEtudiee, indexerAmbiguite, modeEvoquer, etiquetteCarte, romajiVersKana, type EtatCarte } from "./index";
 
 const plan = planificateurSimple();
 const T0 = Date.UTC(2026, 0, 5, 3);
@@ -55,6 +55,8 @@ describe("file de séance", () => {
     const [s] = sourcesDeNouveautes(mots, []);
     expect(s!.titre).toBe("N5");
     expect(s!.notions[0]).toBe(id(39));
+    const listes = ["jlpt-n1", "proto-n4", "jlpt-n5", "proto-cours-1", "proto-n5"].map((l, i) => ({ ...mot(i), liste: { id: l, rang: 0 } }) as Lexeme);
+    expect(sourcesDeNouveautes(listes, []).map((x) => x.titre)).toEqual(["Cours 1", "N5", "JLPT N5", "N4", "JLPT N1"]);
   });
 });
 
@@ -178,6 +180,11 @@ describe("T-EXO", () => {
     expect(exercicesPossibles({ ...base, facette: "evoquer", mode: "etude" })).toEqual(["saisie_lecture"]);
     expect(exercicesPossibles({ ...base, facette: "evoquer", mode: "trajet" })).toEqual(["carte_auto"]);
     expect(exercicesPossibles({ ...base, facette: "evoquer", mode: "etude", ambigu: new Map([["manger", new Set(["a", "b"])]]) })).toEqual(["carte_auto"]);
+  });
+  it("un synonyme jamais étudié n'empêche pas la saisie ; un synonyme étudié, si", () => {
+    const index = indexerAmbiguite([taberu, kuu, nomu]);
+    expect(modeEvoquer(taberu, "e1", ambiguiteEtudiee(index, new Set([taberu.id])))).toBe("objectif");
+    expect(modeEvoquer(taberu, "e1", ambiguiteEtudiee(index, new Set([taberu.id, kuu.id])))).toBe("auto_seulement");
   });
   it("« Ce mot est aussi valide » conserve les notes, suspensions et lectures déjà enregistrées", () => {
     const s = ajouterLecture(id(1), { notes: "n", cartes_suspendues: new Set([c(1)]), acceptees_extra: { e1: { lectures: ["a"] }, e2: { lectures: ["b"] } } }, "e1", "くう");

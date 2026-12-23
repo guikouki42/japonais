@@ -33,7 +33,7 @@ export function Exercice(p: PropsExercice) {
   // Choisi une seule fois par présentation : sinon les options changeraient d'ordre à chaque affichage.
   const choix = useMemo((): { type: TypeExercice; options?: Option[]; trou?: TrouPose } | null => {
     const trous = d.trous.get(def.carte) ?? [];
-    for (const type of exercicesPossibles({ facette: def.facette, mot, etude: def.etude, etat: d.etats.get(def.carte), mode: d.mode, ambigu: d.ambigu, trous: trous.length })) {
+    for (const type of exercicesPossibles({ facette: def.facette, mot, etude: def.etude, etat: d.etats.get(def.carte), mode: d.mode, ambigu: d.ambigu_etudie, trous: trous.length })) {
       if (type === "qcm_sens") {
         const options = mot && qcmSens(mot, d.lexemes.values(), d.relations, Math.random);
         if (options) return { type, options };

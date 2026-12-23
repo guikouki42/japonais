@@ -4,7 +4,7 @@ import {
   productionsLibres, signalementsOuverts, suivreObjectifs, texteGloses, type EtiquetteCarte,
 } from "@japonais/domaine";
 import type { Evenement, Unite } from "@japonais/schemas";
-import { Badge, ecriture, Fiche } from "./commun";
+import { Badge, Dictionnaire, ecriture, Fiche } from "./commun";
 import { chargerEtude, CLE_ETUDIER, type DonneesEtude } from "./donnees-etude";
 import { OutilsNotion } from "./OutilsNotion";
 import { decalageLocal, messageErreur, type PropsEcran } from "./outils";
@@ -125,6 +125,7 @@ function DetailMot({ base, d, id, surErreur }: PropsEcran & { d: DonneesEtude; i
   return (
     <>
       <div class="fiche"><Fiche mot={mot} /></div>
+      <Dictionnaire mot={mot} />
       {mot.provenance.source && <p class="discret">Source : {mot.provenance.source}</p>}
       {exemples.map((p) => <div class="exemple" key={p.id}><p lang="ja">{p.ja}</p><p class="discret">{p.traductions.fr}</p></div>)}
       <h2>Tes cartes</h2>

@@ -105,3 +105,4 @@ textarea { width: 100%; padding: .6rem .8rem; border: 1px solid var(--discret); 
 .polices input { width: 22px; height: 22px; flex: none; margin: 0; } .polices small { display: block; }
 .echantillon { font-size: 1.6rem; margin-right: .4rem; }
 a { color: var(--bleu); }
+.sens-dico { margin: .2rem 0; padding-left: 1.4rem; }

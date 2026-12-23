@@ -69,3 +69,11 @@ Recommandation : garder le planificateur simple en V1 ; comparer sur le **journa
 
 - Taille du texte, taille du japonais et police du japonais, réglées **par appareil** (localStorage, hors sauvegarde).
 - Klee One (SIL OFL 1.1, Fontworks) réduite aux kana, aux kanji JIS de niveau 1 et aux kanji d'usage courant ; licence jointe au site. Les autres polices sont celles de l'appareil ; une police absente n'est pas proposée.
+
+## Dictionnaire (2026-12-23)
+
+- JMdict (jmdict-simplified « all », dictionnaire du 2026-12-21) : `contenu enrichir` vérifie un paquet existant sans changer ses identifiants ; `contenu importer-jlpt` construit le paquet `vocabulaire-jlpt`. Mise à jour = relancer les deux commandes avec un fichier récent et une version supérieure.
+- « Vérifié » = forme et lecture présentes dans JMdict. Le français d'un mot existant n'est vérifié que si **toutes** ses gloses figurent dans l'entrée retenue.
+- Les paquets contenant le français de JMdict sont **privés** (droits des compilateurs) ; le site ne contient que l'attribution.
+- Ambiguïté de `evoquer` limitée aux mots **étudiés** : sinon 8 000 mots installés rendraient presque toutes les cartes auto-évaluées.
+- Le sens anglais vient de JMdict et non de la liste JLPT (erreur constatée sur 臭い).
