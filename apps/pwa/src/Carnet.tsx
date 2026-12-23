@@ -1,7 +1,7 @@
 import { useMemo, useState } from "preact/hooks";
 import { chercherMots, CLE_CARNET, lireCarnet, modifierSurcharge, notionsEtudiees, texteGloses } from "@japonais/domaine";
 import type { Lexeme } from "@japonais/schemas";
-import { Badge, ecriture } from "./commun";
+import { ecriture } from "./commun";
 import { CLE_ETUDIER, type DonneesEtude } from "./donnees-etude";
 import { decalageLocal, messageErreur, type PropsEcran } from "./outils";
 
@@ -46,7 +46,7 @@ export function Carnet({ base, d, surRetour, recharger }: PropsEcran & { d: Donn
       {choisi ? (
         <div class="bloc">
           <p><span class="lecture" lang="ja">{ecriture(choisi).graphie}</span> <span lang="ja">{ecriture(choisi).lecture}</span></p>
-          <p>{texteGloses(choisi)} <Badge notion={choisi} court /></p>
+          <p>{texteGloses(choisi)}</p>
           {choisi.niveau?.jlpt && <p class="discret">Niveau JLPT estimé : {choisi.niveau.jlpt}</p>}
           <button class="lien" onClick={() => setChoisi(null)}>Choisir un autre mot</button>
         </div>

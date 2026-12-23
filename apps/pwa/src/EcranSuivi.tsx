@@ -4,7 +4,7 @@ import {
   productionsLibres, signalementsOuverts, suivreObjectifs, texteGloses, type EtiquetteCarte,
 } from "@japonais/domaine";
 import type { Evenement, Unite } from "@japonais/schemas";
-import { Badge, Dictionnaire, ecriture, Fiche } from "./commun";
+import { Dictionnaire, ecriture, Fiche, Source } from "./commun";
 import { chargerEtude, CLE_ETUDIER, type DonneesEtude } from "./donnees-etude";
 import { OutilsNotion } from "./OutilsNotion";
 import { decalageLocal, messageErreur, type PropsEcran } from "./outils";
@@ -55,7 +55,7 @@ function Accueil({ base, d, evts, aller, recharger }: PropsEcran & { d: DonneesE
       <h2>Chercher un mot</h2>
       <input type="search" aria-label="Chercher un mot" class="recherche" placeholder="kanji, kana, rōmaji ou français" value={requete} onInput={(e) => setRequete(e.currentTarget.value)} autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck={false} />
       {requete.trim() && (trouves.length === 0 ? <p>Aucun mot trouvé dans tes paquets.</p>
-        : <ul class="resultats">{trouves.map((m) => { const e = ecriture(m); return <li key={m.id}><button onClick={() => aller({ type: "mot", id: m.id })}><span lang="ja">{e.graphie}{e.lecture !== e.graphie ? `（${e.lecture}）` : ""}</span> <span>{texteGloses(m)}</span> <Badge notion={m} court /></button></li>; })}</ul>)}
+        : <ul class="resultats">{trouves.map((m) => { const e = ecriture(m); return <li key={m.id}><button onClick={() => aller({ type: "mot", id: m.id })}><span lang="ja">{e.graphie}{e.lecture !== e.graphie ? `（${e.lecture}）` : ""}</span> <span>{texteGloses(m)}</span></button></li>; })}</ul>)}
 
       <h2>Ce que tu as étudié</h2>
       <p class="discret">« Étudié » ne veut pas dire « su ».</p>
@@ -126,7 +126,6 @@ function DetailMot({ base, d, id, surErreur }: PropsEcran & { d: DonneesEtude; i
     <>
       <div class="fiche"><Fiche mot={mot} /></div>
       <Dictionnaire mot={mot} />
-      {mot.provenance.source && <p class="discret">Source : {mot.provenance.source}</p>}
       {exemples.map((p) => <div class="exemple" key={p.id}><p lang="ja">{p.ja}</p><p class="discret">{p.traductions.fr}</p></div>)}
       <h2>Tes cartes</h2>
       <ul class="liste">{cartes.map(({ f, carte }) => {
@@ -143,6 +142,7 @@ function DetailMot({ base, d, id, surErreur }: PropsEcran & { d: DonneesEtude; i
       {!etudie && (d.a_etudier.has(id) ? <p class="succes">Prévu dans tes prochains nouveaux mots.</p>
         : <button class="principal" onClick={() => enregistrer(base.enregistrer({ type: "reglage", charge: { cle: CLE_ETUDIER + id, valeur: true } }, decalageLocal()), () => d.a_etudier.add(id))}>Étudier ce mot</button>)}
       <OutilsNotion base={base} notion={id} surcharges={d.surcharges} />
+      <Source notion={mot} />
     </>
   );
 }

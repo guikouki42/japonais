@@ -358,7 +358,7 @@ describe("paquets réels du projet", () => {
   const lire = (p: string) => JSON.parse(readFileSync(resolve(racine, p), "utf8"));
   it("le paquet public P0 s'installe", async () => {
     const b = await nouvelle();
-    const r = await b.installerPaquets([lire("contenu/paquets/p0-entre-amis/p0-entre-amis-0.1.0.json")]);
+    const r = await b.installerPaquets([lire("contenu/paquets/p0-entre-amis/p0-entre-amis-0.1.1.json")]);
     expect(r.installes).toHaveLength(1);
   });
   const prive = resolve(racine, "paquets-prives/prive-cours-1.0.0.json");

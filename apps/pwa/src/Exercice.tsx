@@ -6,7 +6,7 @@ import {
 } from "@japonais/domaine";
 import type { EvenementTentative, Exercice as TypeExercice, Grammaire, Lexeme, Note, Phrase } from "@japonais/schemas";
 import { CLE_ETUDIER, type DonneesEtude } from "./donnees-etude";
-import { Badge, Ecouter, ecriture, Fiche, MotJaponais } from "./commun";
+import { Ecouter, ecriture, Fiche, MentionRegle, MotJaponais, Source } from "./commun";
 import { Icone } from "./Icones";
 import { OutilsNotion } from "./OutilsNotion";
 import { decalageLocal, dureeLisible, messageErreur, type PropsEcran } from "./outils";
@@ -92,7 +92,7 @@ function Proches({ d, mot, confondu, sauf }: { d: DonneesEtude; mot: Lexeme; con
   return (
     <>
       <dt>À ne pas confondre avec</dt>
-      {liste.map((m) => { const e = ecriture(m); return <dd key={m.id}><span lang="ja">{e.graphie}{e.lecture !== e.graphie ? `（${e.lecture}）` : ""}</span> {texteGloses(m)} <Badge notion={m} court /></dd>; })}
+      {liste.map((m) => { const e = ecriture(m); return <dd key={m.id}><span lang="ja">{e.graphie}{e.lecture !== e.graphie ? `（${e.lecture}）` : ""}</span> {texteGloses(m)}</dd>; })}
     </>
   );
 }
@@ -132,8 +132,9 @@ function Decouverte(p: PropsExercice & { mot: Lexeme | undefined; grammaire: Gra
     <div class="carte">
       <p class="question">{mot ? "Nouveau mot" : "Nouveau point de grammaire"}</p>
       {mot && <Fiche mot={mot} etude={def.etude} />}
-      {grammaire && <><h2>{grammaire.titre.fr}</h2><p class="motif" lang="ja">{grammaire.motif}</p><p class="explication">{grammaire.explication.fr}</p><Badge notion={grammaire} /></>}
+      {grammaire && <><MentionRegle grammaire={grammaire} /><h2>{grammaire.titre.fr}</h2><p class="motif" lang="ja">{grammaire.motif}</p><p class="explication">{grammaire.explication.fr}</p></>}
       {exemple && <ExemplePhrase phrase={exemple} />}
+      {grammaire && <Source notion={grammaire} />}
       <Actions>
         <button class="principal" onClick={() => suivre("decouverte", () => base.enregistrer({ type: "exposition", charge: { notion: def.notion, contexte: "introduction", seance } }, decalageLocal()))}>J'ai lu</button>
         <button class="lien" onClick={() => suivre("repondu", () => base.enregistrer({ type: "declaration_connu", charge: { carte: def.carte, evaluation: "auto" } }, decalageLocal()))}>Je connais déjà</button>
@@ -266,10 +267,9 @@ function QcmTrou(p: PropsExercice & { type: TypeExercice; trou: TrouPose; gramma
       <Ecouter texte={trou.phrase.ja} />
       {(faux || grammaire) && <div class="encart">
         {faux && <dl><dt>Ta réponse</dt><dd lang="ja">{q.choisie.texte}</dd></dl>}
-        {grammaire && <p class="explication">{grammaire.explication.fr}</p>}
+        {grammaire && <><MentionRegle grammaire={grammaire} /><p class="explication">{grammaire.explication.fr}</p></>}
       </div>}
       <Puces {...p} phrase={trou.phrase} />
-      <Badge notion={trou.phrase} />
       <OutilsNotion base={p.base} notion={trou.phrase.id} surcharges={p.d.surcharges} />
       <Actions><Continuer onClick={q.continuer} />{faux && <Contester fait={q.neutre} onClick={() => void q.contester()} />}</Actions>
     </div>
@@ -289,7 +289,7 @@ function Puces({ d, phrase, base, surErreur }: PropsExercice & { phrase: Phrase 
   return (
     <div class="puces">
       {mots.map((x) => <button key={x.id} lang="ja" aria-expanded={x.id === ouvert} onClick={() => setOuvert(x.id === ouvert ? null : x.id)}>{ecriture(x).graphie}</button>)}
-      {m && <p><span lang="ja">{ecriture(m).lecture}</span> : {texteGloses(m)} <Badge notion={m} court /> {connu ? <span class="discret">(déjà dans tes révisions ou prévu)</span> : <button class="lien" onClick={() => etudier(m.id)}>Étudier ce mot</button>}</p>}
+      {m && <p><span lang="ja">{ecriture(m).lecture}</span> : {texteGloses(m)} {connu ? <span class="discret">(déjà dans tes révisions ou prévu)</span> : <button class="lien" onClick={() => etudier(m.id)}>Étudier ce mot</button>}</p>}
     </div>
   );
 }

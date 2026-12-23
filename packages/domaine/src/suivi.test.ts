@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Evenement, Lexeme, Notion, Unite } from "@japonais/schemas";
 import {
   chercherMots, lireCarnet, reussiteRecente, compterIntroduites, confusionsFrequentes, construireEtats, empreinteEtats, etiquetteCarte, indicateurs, JOUR, modifierSurcharge, notionsRatees,
-  performanceRecente, planificateurSimple, productionsLibres, sauvegardeConseillee, signalementsOuverts, statutLePlusFaible, statutSuffisant, suivreObjectifs,
+  performanceRecente, planificateurSimple, productionsLibres, sauvegardeConseillee, signalementsOuverts, regleNonRelue, texteSource, suivreObjectifs,
 } from "./index";
 
 const T0 = Date.UTC(2026, 0, 5);
@@ -70,10 +70,13 @@ describe("erreurs, signalements, statuts, recherche, sauvegarde", () => {
     expect(signalementsOuverts([s], new Map())).toHaveLength(1);
     expect(signalementsOuverts([s], new Map([[`signalement_clos:${s.id}`, true]]))).toHaveLength(0);
   });
-  it("T-STAT-01 : le statut le plus faible, champs compris", () => {
-    const n = { provenance: { statut: "verifie", origine: "dictionnaire", champs: { "sens.gloses.fr": { statut: "brouillon" } } } } as unknown as Notion;
-    expect(statutLePlusFaible(n)).toBe("brouillon");
-    expect(statutSuffisant(n, "a_verifier")).toBe(false);
+  it("T-STAT-01 : seule une règle écrite par une IA porte une mention ; la source décrit la traduction à part", () => {
+    const n = (type: string, provenance: object) => ({ type, provenance }) as unknown as Notion;
+    expect(regleNonRelue(n("grammaire", { origine: "ia", statut: "brouillon" }))).toBe(true);
+    expect(regleNonRelue(n("grammaire", { origine: "ia", statut: "verifie" }))).toBe(false);
+    expect(regleNonRelue(n("mot", { origine: "ia", statut: "brouillon" }))).toBe(false);
+    expect(texteSource(n("mot", { origine: "liste_publique", statut: "verifie", source: "Liste", champs: { "gloses.fr": { statut: "brouillon", origine: "ia" } } }))).toBe("Liste · traduction écrite par une IA, non relue");
+    expect(texteSource(n("mot", { origine: "dictionnaire", statut: "verifie", source: "JMdict" }))).toBe("JMdict");
   });
   it("recherche en kanji, kana, rōmaji et français sans accents", () => {
     const m = (id: string, g: string, k: string, fr: string[]) => ({ id, type: "mot", graphies: [{ texte: g }], lectures: [{ kana: k }], sens: [{ gloses: { fr } }] }) as unknown as Lexeme;

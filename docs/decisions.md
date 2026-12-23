@@ -98,3 +98,14 @@ Proposition validée par l'utilisateur. Étape 1 : jetons communs et écran d'ex
 - Écarts acceptés : texte secondaire clair `#5f5f58` (la valeur demandée n'atteignait que 4,0:1) ; erreur en prune, distincte du vermillon, toujours avec un signe et un mot.
 - Un seul bouton vermillon par écran. Les choix d'un QCM disparaissent après la réponse, au profit de la correction.
 - Inter et Noto Sans JP (réduite aux caractères utiles, 640 Ko) sont fournies avec le site et disponibles hors ligne. Icônes Lucide recopiées, sans bibliothèque.
+
+## Fiabilité du contenu (2026-12-23)
+
+Décisions validées par l'utilisateur après l'audit des 41 fiches et trois avis externes :
+
+1. Contenu corrigé sans changer d'identifiant : 8 fiches (dont la règle fausse sur もらう), 10 exercices, 37 titres. Paquets `prive-cours` 1.2.0 et `p0-entre-amis` 0.1.1.
+2. Réglage « N'introduire que les contenus vérifiés » **supprimé** (`statut_minimal` est ignoré s'il reste dans un journal). « Vérifié » dit seulement « présent dans un dictionnaire ». Les mots ne portent plus d'étiquette ; la source est au bas des fiches. Seule une règle de grammaire écrite par une IA garde une mention, en tête (T-STAT-01, nouvelle définition).
+3. Page « Test de la voix » dans Réglages, **temporaire** : à retirer après le test sur iPhone.
+4. Après la semaine d'usage : l'écoute d'abord, puis l'expression.
+5. Principe pour la future séance en minutes : 5 minutes de contexte protégées, sauf juste après une absence.
+6. Phrases libres : avis d'un ami japonais d'abord ; IA extérieure au cas par cas, par copie manuelle, jamais automatiquement.

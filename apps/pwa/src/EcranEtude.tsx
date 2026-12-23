@@ -151,12 +151,6 @@ export function EcranEtude({ base, surSeance, versPaquets, versReglages }: Props
         <select value={String(d.nouvelles_par_jour)} onChange={(e) => regler("nouvelles_par_jour", Number(e.currentTarget.value))}>
           {[...new Set([0, 3, 5, 8, 10, 15, 20, d.nouvelles_par_jour])].sort((a, b) => a - b).map((n) => <option key={n} value={String(n)}>{n}</option>)}
         </select></label>
-      <label class="champ">N'introduire que les contenus
-        <select value={d.statut_minimal} onChange={(e) => regler("statut_minimal", e.currentTarget.value)}>
-          <option value="brouillon">Tous, brouillons compris</option>
-          <option value="a_verifier">À vérifier ou vérifiés</option>
-          <option value="verifie">Vérifiés seulement</option>
-        </select></label>
       <label class="case"><input type="checkbox" checked={d.decoder_partout} onChange={(e) => regler("decoder_partout", e.currentTarget.checked)} /> <span>Apprendre à lire les kanji <small class="discret">Une carte de plus par mot écrit en kanji, avant d'apprendre à le dire.</small></span></label>
     </section>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
-import { statutLePlusFaible, texteGloses } from "@japonais/domaine";
-import type { Lexeme, Notion } from "@japonais/schemas";
+import { regleNonRelue, texteGloses, texteSource } from "@japonais/domaine";
+import type { Grammaire, Lexeme, Notion } from "@japonais/schemas";
 import { Icone } from "./Icones";
 import { audio } from "./outils";
 
@@ -33,13 +33,15 @@ export function Ecouter({ texte }: { texte: string }) {
   );
 }
 
-/** Statut le plus faible de la notion, visible partout où elle s'affiche (T-STAT-01). */
-export function Badge({ notion, court }: { notion: Notion; court?: boolean }) {
-  const s = statutLePlusFaible(notion);
-  if (s === "verifie") return null;
-  const seulementChamps = notion.provenance.statut !== "brouillon"; // le mot vient d'une liste, la traduction d'une IA
-  const texte = s === "brouillon" ? (court ? "brouillon" : seulementChamps ? "Traduction écrite par une IA, non relue" : "Brouillon écrit par une IA, non relu") : (court ? "à vérifier" : "À vérifier");
-  return court ? <small class="etat">{texte}</small> : <p class="badge">{texte}</p>;
+/** Une règle fausse coûte plus cher qu'un mot approximatif : seules les règles écrites par une IA portent une mention, en tête. */
+export function MentionRegle({ grammaire }: { grammaire: Grammaire }) {
+  return regleNonRelue(grammaire) ? <p class="badge">Règle écrite par une IA, non relue</p> : null;
+}
+
+/** Provenance, au bas des fiches seulement. Elle ne trie rien et ne bloque rien. */
+export function Source({ notion }: { notion: Notion }) {
+  const t = texteSource(notion);
+  return t ? <p class="discret source">Source : {t}</p> : null;
 }
 
 /** Le mot fait le titre de l'écran ; il rapetisse par paliers pour tenir sur la largeur d'un iPhone. */
@@ -56,7 +58,6 @@ export function Fiche({ mot, etude }: { mot: Lexeme; etude?: string }) {
       {lecture !== graphie && <p class="lecture" lang="ja">{lecture}</p>}
       <p class="sens">{texteGloses(mot)}</p>
       <Ecouter texte={lecture} />
-      <Badge notion={mot} />
     </>
   );
 }

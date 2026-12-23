@@ -1,6 +1,7 @@
 import { useState } from "preact/hooks";
 import { ReglageAffichage } from "./ReglageAffichage";
 import { EcranDiagnostic } from "./EcranDiagnostic";
+import { TestVocal } from "./TestVocal";
 import { CLE_SAUVEGARDE, decalageLocal, fichierJson, lireJson, messageErreur, partagerOuTelecharger, type PropsEcran } from "./outils";
 
 export function EcranReglages({ base }: PropsEcran) {
@@ -42,6 +43,7 @@ export function EcranReglages({ base }: PropsEcran) {
         {message && <p class={message.ok ? "succes" : "alerte"} role={message.ok ? "status" : "alert"}>{message.texte}</p>}
       </section>
 
+      <TestVocal />
       <EcranDiagnostic />
       <p><button onClick={() => void tenter(async () => {
         const r = await base.verifierIntegrite();

@@ -1,5 +1,5 @@
 /** Suivi (jalon 6) : objectifs d'unité, mots les plus ratés, confusions, statuts, recherche, rappel de sauvegarde. */
-import type { Evenement, Lexeme, Notion, Statut, Unite } from "@japonais/schemas";
+import type { Evenement, Lexeme, Notion, Unite } from "@japonais/schemas";
 import { composerIdCarte, decomposerIdCarte } from "@japonais/schemas";
 import type { EtatCarte } from "./etat-carte";
 import { tentativesValables } from "./indicateurs";
@@ -9,15 +9,17 @@ import { normaliserTexte } from "./texte";
 import { ordonner } from "./evenements";
 import { JOUR } from "./temps";
 
-// ---- statuts -----------------------------------------------------------------------------
+// ---- provenance ---------------------------------------------------------------------------
 
-const RANG: Record<Statut, number> = { brouillon: 0, a_verifier: 1, verifie: 2 };
+/** Règle de grammaire écrite par une IA et jamais contrôlée : la seule provenance qui mérite une mention en tête (T-STAT-01). */
+export const regleNonRelue = (n: Notion): boolean => n.type === "grammaire" && n.provenance.origine === "ia" && n.provenance.statut !== "verifie";
 
-/** Statut le plus faible d'une notion, champs compris : c'est lui qu'on affiche (T-STAT-01). */
-export function statutLePlusFaible(n: Notion): Statut {
-  return [n.provenance.statut, ...Object.values(n.provenance.champs ?? {}).map((c) => c.statut)].reduce((a, b) => (RANG[b] < RANG[a] ? b : a));
+/** Provenance en une ligne. « Présent dans un dictionnaire » ne dit rien de la traduction : elle est décrite à part. */
+export function texteSource(n: Notion): string {
+  const fr = n.provenance.champs?.["gloses.fr"];
+  const traduction = !fr || fr.statut === "verifie" ? "" : (fr.origine ?? n.provenance.origine) === "ia" ? "traduction écrite par une IA, non relue" : "traduction non contrôlée";
+  return [n.provenance.source ?? "", traduction].filter(Boolean).join(" · ");
 }
-export const statutSuffisant = (n: Notion, minimal: Statut): boolean => RANG[statutLePlusFaible(n)] >= RANG[minimal];
 
 // ---- objectifs « je sais faire » ---------------------------------------------------------
 

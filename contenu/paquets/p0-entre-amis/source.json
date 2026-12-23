@@ -1,7 +1,7 @@
 {
  "id": "p0-entre-amis",
  "schema": 1,
- "version": "0.1.0",
+ "version": "0.1.1",
  "portee": "Parcours de validation P0 : parler naturellement entre amis (forme neutre, penser que, dire que, proposition relative)",
  "licence": "Contenu original (brouillons rédigés par une IA), librement réutilisable dans ce projet",
  "prive": false,
@@ -1840,7 +1840,7 @@
   {
    "id": "s:occupe",
    "type": "phrase",
-   "rev": 1,
+   "rev": 2,
    "tags": [
     "p0"
    ],
@@ -1880,7 +1880,7 @@
      "type": "forme",
      "distracteurs": [
       "忙しいでした",
-      "忙しかったです",
+      "忙しいだった",
       "忙しくて"
      ],
      "indice": {
@@ -1940,7 +1940,7 @@
   {
    "id": "s:mange",
    "type": "phrase",
-   "rev": 1,
+   "rev": 2,
    "tags": [
     "p0"
    ],
@@ -1981,7 +1981,7 @@
      "distracteurs": [
       "食べないだった",
       "食べなくなかった",
-      "食べませんでした"
+      "食べないでした"
      ],
      "indice": {
       "fr": "Style neutre : passé négatif"
