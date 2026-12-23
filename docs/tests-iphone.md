@@ -18,3 +18,14 @@ Vérifier que s'affichent : version, mode installé, stockage persistant, quota,
 
 ## À venir
 Les scénarios T-DEV-01 à T-DEV-06 et T-AUD-01 à T-AUD-05 seront ajoutés avec les jalons concernés.
+
+## Résultats
+
+### 2026-12-23 : iPhone 13, dernière version d'iOS (numéro exact à noter), Safari puis application installée
+| Test | Résultat | Détail |
+|---|---|---|
+| T-DEV-00 aperçu et installation | RÉUSSI | Page ouverte dans Safari, ajoutée à l'écran d'accueil, lancée en plein écran. Diagnostic : installée = oui, aucune erreur. |
+| T-DEV-07 écran Diagnostic | RÉUSSI | Les cinq informations s'affichent ; le bouton « Copier le diagnostic » fonctionne. |
+| Stockage persistant | `true` après l'appui sur le bouton | Mesuré une seule fois. Reste à confirmer après plusieurs jours sans ouverture (T-DEV-02, [H]). |
+| Voix japonaises | Kyoko (ja-JP) présente | La présence dans la liste ne prouve pas que la lecture se déclenche : à tester avec T-AUD-01 au jalon 4. |
+| Début de T-DEV-01 (mode avion) | RÉUSSI sous réserve | Page affichée en mode avion (cache : 31 641 octets). À confirmer en fermant complètement l'appli avant de la rouvrir. |
