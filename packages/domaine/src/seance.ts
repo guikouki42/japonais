@@ -9,7 +9,13 @@ import type { ModeSeance } from "./exercices";
 import { cleMot } from "./synonymes";
 import { jourLocal, MINUTE } from "./temps";
 
-export const NOUVELLES_PAR_JOUR = 10;
+/** Choix de l'utilisateur (2026-12-23). Compte des cartes, toutes facettes de vocabulaire comprises. */
+export const NOUVELLES_PAR_JOUR = 5;
+/** Part du quota réservée aux mots inédits : sinon les facettes débloquées l'occuperaient entièrement [Provisoire]. */
+const PART_INEDITS = 0.4;
+/** Frein des nouveautés [Provisoire] : aucune au-delà de ce retard ; moitié moins sous ce taux de réussite. */
+export const RETARD_MAX = 40;
+export const REUSSITE_MIN = 0.8;
 export const GRAMMAIRE_PAR_JOUR = 2;
 /** Nombre de cartes par préréglage : Trajet ≈ 5 à 10 min, Étude ≈ 15 à 20 min [Provisoire]. */
 export const TAILLES: Record<ModeSeance, number> = { trajet: 12, etude: 20 };
@@ -65,9 +71,13 @@ export interface DemandeFile {
   decalage_min: number;
   nouvelles_par_jour?: number;
   taille?: number;
+  /** Taux de réussite corrigé des derniers jours, ou null s'il n'est pas encore fiable. */
+  reussite_recente?: number | null;
 }
 
-export interface FileSeance { cartes: CarteDef[]; a_revoir: number; nouvelles: number; quota_restant: number }
+export type Frein = "aucun" | "retard" | "reussite";
+/** `dues` : révisions en attente au total, dont `a_revoir` dans cette séance. */
+export interface FileSeance { cartes: CarteDef[]; a_revoir: number; nouvelles: number; quota_restant: number; dues: number; frein: Frein }
 
 const estCarteGrammaire = (carte: string) => carte.startsWith("g_");
 
@@ -75,8 +85,6 @@ export function composerFile(d: DemandeFile): FileSeance {
   const aujourdhui = jourLocal(d.maintenant, d.decalage_min);
   const introduites = [...d.etats.values()].filter((e) => !e.declaree && e.premiere_vue !== null && jourLocal(e.premiere_vue, d.decalage_min) === aujourdhui);
   const grammaireVue = introduites.filter((e) => estCarteGrammaire(e.carte)).length;
-  const quota_restant = Math.max(0, (d.nouvelles_par_jour ?? NOUVELLES_PAR_JOUR) - (introduites.length - grammaireVue));
-  const quota_grammaire = Math.max(0, GRAMMAIRE_PAR_JOUR - grammaireVue);
 
   const cartesParNotion = new Map<string, CarteDef[]>();
   for (const n of d.notions) {
@@ -95,7 +103,7 @@ export function composerFile(d: DemandeFile): FileSeance {
       const avance = etat.statut === "revision" ? 0 : AVANCE_APPRENTISSAGE;
       if (etat.echeance <= d.maintenant + avance) dues.push({ def, etat });
     } else if (!estIntroduction(def.facette)) {
-      if (facetteOuverte(def.facette, new Map(toutesFacettes(def, d.etats)), d.maintenant).ouverte) debloquees.push(def);
+      if (facetteOuverte(def.facette, new Map(toutesFacettes(def, d.etats)), d.maintenant, (cartesParNotion.get(def.notion) ?? []).some((c) => c.facette === "decoder" && c.etude === def.etude)).ouverte) debloquees.push(def);
     }
   }
   const priorite = (e: EtatCarte) => (e.statut === "revision" ? 1 : 0);
@@ -128,17 +136,23 @@ export function composerFile(d: DemandeFile): FileSeance {
     const ok = new Set(ecarterSoeurs(l.map((c) => ({ carte: c.carte, etat: d.etats.get(c.carte) })), d.etats, d.maintenant, d.decalage_min).retenues);
     return l.filter((c) => ok.has(c.carte));
   };
-  const revues = retenir(dues.map((x) => x.def)).slice(0, taille);
+  const enAttente = retenir(dues.map((x) => x.def));
+  const frein: Frein = enAttente.length > RETARD_MAX ? "retard" : typeof d.reussite_recente === "number" && d.reussite_recente < REUSSITE_MIN ? "reussite" : "aucun";
+  const freiner = (n: number) => (frein === "retard" ? 0 : frein === "reussite" ? Math.ceil(n / 2) : n);
+  const quota_restant = Math.max(0, freiner(d.nouvelles_par_jour ?? NOUVELLES_PAR_JOUR) - (introduites.length - grammaireVue));
+  const quota_grammaire = Math.max(0, freiner(GRAMMAIRE_PAR_JOUR) - grammaireVue);
+  const revues = enAttente.slice(0, taille);
   const notionsRevues = new Set(revues.map((c) => c.notion));
-  const suites = retenir(debloquees).filter((c) => !notionsRevues.has(c.notion)).slice(0, quota_restant);
+  const possibles = retenir(debloquees).filter((c) => !notionsRevues.has(c.notion));
   const grammaire = inedites(d.source_grammaire ?? [], quota_grammaire);
-  const mots = inedites(d.source, quota_restant - suites.length);
+  const mots = inedites(d.source, Math.max(Math.ceil(quota_restant * PART_INEDITS), quota_restant - possibles.length));
+  const suites = possibles.slice(0, quota_restant - mots.length);
   const neuves = [...suites, ...grammaire, ...mots].slice(0, taille - revues.length);
 
   const lies = new Set((d.relations ?? []).filter((r) => r.type === "a_ne_pas_confondre_avec").flatMap((r) => [`${r.de}|${r.vers}`, `${r.vers}|${r.de}`]));
   const cartes = espacer([...revues, ...neuves], (a, b) => lies.has(`${a}|${b}`) || (d.proches?.(a, b) ?? false));
   const gardees = new Set(cartes.map((c) => c.carte));
-  return { cartes, a_revoir: revues.filter((c) => gardees.has(c.carte)).length, nouvelles: neuves.filter((c) => gardees.has(c.carte)).length, quota_restant };
+  return { cartes, a_revoir: revues.filter((c) => gardees.has(c.carte)).length, nouvelles: neuves.filter((c) => gardees.has(c.carte)).length, quota_restant, dues: enAttente.length, frein };
 }
 
 /** Réordonne au minimum pour séparer les notions proches ; une carte impossible à placer attend la séance suivante. */

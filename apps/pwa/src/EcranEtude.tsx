@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { estIntroduction, reinserer, revientDansLaSeance, type CarteDef, type EtatCarte } from "@japonais/domaine";
+import { estIntroduction, RETARD_MAX, reinserer, REUSSITE_MIN, revientDansLaSeance, type CarteDef, type EtatCarte } from "@japonais/domaine";
 import { chargerEtude, type DonneesEtude } from "./donnees-etude";
+import { Carnet } from "./Carnet";
 import { Exercice, type Issue } from "./Exercice";
 import { decalageLocal, messageErreur, type PropsEcran } from "./outils";
 
@@ -12,6 +13,7 @@ export function EcranEtude({ base, surSeance, versPaquets, versReglages }: Props
   const [erreur, setErreur] = useState("");
   const [file, setFile] = useState<Element[] | null>(null);
   const [cloture, setCloture] = useState(false);
+  const [carnet, setCarnet] = useState(false);
   const [bilan, setBilan] = useState<Bilan | null>(null);
   const compte = useRef<Bilan>({ justes: 0, fausses: 0, auto: 0, ratees: new Map() });
   const seance = useRef("");
@@ -31,6 +33,7 @@ export function EcranEtude({ base, surSeance, versPaquets, versReglages }: Props
   if (erreur) return <section><p class="alerte" role="alert">{erreur}</p><button onClick={() => { setErreur(""); setFile(null); setCloture(false); surSeance(false); void charger(); }}>Réessayer</button></section>;
   if (!d) return <p>Chargement…</p>;
   if (cloture) return <p>Enregistrement…</p>;
+  if (carnet) return <Carnet base={base} d={d} recharger={charger} surRetour={() => { setCarnet(false); void charger(); }} />;
 
   const terminer = async () => {
     setCloture(true); // retire tout de suite la carte : elle ne doit pas pouvoir être notée deux fois
@@ -114,8 +117,10 @@ export function EcranEtude({ base, surSeance, versPaquets, versReglages }: Props
       {d.sauvegarder && <div class="bloc"><p>Pense à sauvegarder ta progression : elle n'existe que sur cet appareil.</p><button onClick={versReglages}>Sauvegarder</button></div>}
       <h2>{total ? (bilan ? "Continuer ?" : "Ta séance") : "Rien à faire pour l'instant"}</h2>
       {total
-        ? <p>{d.file.a_revoir} à revoir · {d.file.nouvelles} nouvelle{d.file.nouvelles > 1 ? "s" : ""}</p>
+        ? <p>{d.file.a_revoir} à revoir · {d.file.nouvelles} nouvelle{d.file.nouvelles > 1 ? "s" : ""}{d.file.dues > d.file.a_revoir && <span class="discret"> · encore {d.file.dues - d.file.a_revoir} à revoir ensuite</span>}</p>
         : <p>{d.file.quota_restant === 0 ? "Les nouvelles cartes du jour sont faites." : "Aucune carte n'est due. Tu peux choisir une autre source de mots."} Reviens plus tard.</p>}
+      {d.file.frein === "retard" && <p class="note">Nouveautés en pause : {d.file.dues} révisions attendent. Elles reprendront sous {RETARD_MAX}.</p>}
+      {d.file.frein === "reussite" && <p class="note">Nouveautés réduites de moitié : moins de {Math.round(REUSSITE_MIN * 100)} % de réussite sur les 7 derniers jours.</p>}
       <fieldset class="modes">
         <legend>Type de séance</legend>
         {([["etude", "Étude", "avec saisie au clavier"], ["trajet", "Trajet", "courte, à une main"]] as const).map(([id, titre, aide]) => (
@@ -123,6 +128,7 @@ export function EcranEtude({ base, surSeance, versPaquets, versReglages }: Props
         ))}
       </fieldset>
       {total > 0 && <button class="principal" onClick={() => void commencer()}>Commencer</button>}
+      <button class="large" onClick={() => setCarnet(true)}>+ Mot vu aujourd'hui</button>
 
       {mots.length > 0 && <label class="champ">Nouveaux mots pris dans
         <select value={d.source?.id ?? "aucune"} onChange={(e) => regler("source_nouveautes", e.currentTarget.value)}>
@@ -136,7 +142,7 @@ export function EcranEtude({ base, surSeance, versPaquets, versReglages }: Props
         </select></label>}
       <label class="champ">Nouvelles cartes de vocabulaire par jour
         <select value={String(d.nouvelles_par_jour)} onChange={(e) => regler("nouvelles_par_jour", Number(e.currentTarget.value))}>
-          {[...new Set([0, 5, 10, 15, 20, 30, d.nouvelles_par_jour])].sort((a, b) => a - b).map((n) => <option key={n} value={String(n)}>{n}</option>)}
+          {[...new Set([0, 3, 5, 8, 10, 15, 20, d.nouvelles_par_jour])].sort((a, b) => a - b).map((n) => <option key={n} value={String(n)}>{n}</option>)}
         </select></label>
       <label class="champ">N'introduire que les contenus
         <select value={d.statut_minimal} onChange={(e) => regler("statut_minimal", e.currentTarget.value)}>
@@ -144,7 +150,7 @@ export function EcranEtude({ base, surSeance, versPaquets, versReglages }: Props
           <option value="a_verifier">À vérifier ou vérifiés</option>
           <option value="verifie">Vérifiés seulement</option>
         </select></label>
-      <label class="case"><input type="checkbox" checked={d.decoder_partout} onChange={(e) => regler("decoder_partout", e.currentTarget.checked)} /> <span>S'entraîner aussi à lire les kanji <small class="discret">Ajoute une carte par mot écrit en kanji, une fois le mot connu.</small></span></label>
+      <label class="case"><input type="checkbox" checked={d.decoder_partout} onChange={(e) => regler("decoder_partout", e.currentTarget.checked)} /> <span>Apprendre à lire les kanji <small class="discret">Une carte de plus par mot écrit en kanji, avant d'apprendre à le dire.</small></span></label>
     </section>
   );
 }

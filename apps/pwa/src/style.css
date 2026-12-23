@@ -106,3 +106,7 @@ textarea { width: 100%; padding: .6rem .8rem; border: 1px solid var(--discret); 
 .echantillon { font-size: 1.6rem; margin-right: .4rem; }
 a { color: var(--bleu); }
 .sens-dico { margin: .2rem 0; padding-left: 1.4rem; }
+.large { display: block; width: 100%; margin-top: .6rem; }
+.pile { display: grid; gap: .5rem; margin: .8rem 0; }
+.note { white-space: pre-line; }
+label > .recherche { margin: .3rem 0 .8rem; }

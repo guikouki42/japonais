@@ -154,3 +154,18 @@ export function sauvegardeConseillee(d: { reponses_depuis: number; premiere_depu
   if (d.reponses_depuis === 0 || d.premiere_depuis === null) return false;
   return d.reponses_depuis >= RAPPEL_REPONSES || d.maintenant - d.premiere_depuis >= RAPPEL_JOURS * JOUR;
 }
+
+// ---- carnet : mots croisés dans la vie quotidienne ---------------------------------------
+
+export const CLE_CARNET = "carnet:";
+export interface EntreeCarnet { id: string; texte: string; contexte: string; ts: number; notion?: string }
+
+/** Entrées du carnet, la plus récente d'abord. Une valeur illisible ou supprimée (null) est ignorée. */
+export function lireCarnet(reglages: ReadonlyMap<string, unknown>): EntreeCarnet[] {
+  return [...reglages].flatMap(([cle, v]) => {
+    if (!cle.startsWith(CLE_CARNET) || typeof v !== "object" || v === null) return [];
+    const { texte, contexte, ts, notion } = v as Partial<EntreeCarnet>;
+    if (typeof texte !== "string" || typeof ts !== "number") return [];
+    return [{ id: cle.slice(CLE_CARNET.length), texte, contexte: typeof contexte === "string" ? contexte : "", ts, ...(typeof notion === "string" ? { notion } : {}) }];
+  }).sort((a, b) => b.ts - a.ts);
+}

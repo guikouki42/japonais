@@ -14,7 +14,7 @@ const mots = Array.from({ length: 40 }, (_, i) => mot(i));
 const c = (i: number, f = "comprendre") => `${id(i)}~e1~${f}`;
 const repondre = (e: EtatCarte | undefined, carte: string, ts: number, note = "bien", indice = false) =>
   appliquerTentative(e ?? etatInitialCarte(carte, plan), { id: "x", ts, decalage_min: 540, type: "tentative", charge: { carte, evaluation: "auto", correct: note !== "a_revoir", note_auto: note, latence_ms: 1, indice } } as never, ts, plan, false);
-const demande = (etats: Map<string, EtatCarte>, maintenant: number, plus = {}) => ({ notions: mots, source: mots.map((m) => m.id), etats, maintenant, decalage_min: 540, ...plus });
+const demande = (etats: Map<string, EtatCarte>, maintenant: number, plus = {}) => ({ notions: mots, source: mots.map((m) => m.id), etats, maintenant, decalage_min: 540, nouvelles_par_jour: 10, ...plus });
 
 describe("file de séance", () => {
   it("premier jour : 10 mots nouveaux, facette comprendre seulement, dans l'ordre de la source", () => {
@@ -33,10 +33,25 @@ describe("file de séance", () => {
     expect(f.cartes[0]!.carte).toBe(c(0));
     expect(f.cartes.map((x) => x.carte)).not.toContain(c(0, "evoquer"));
   });
+  it("frein : aucune nouveauté au-delà de 40 révisions en attente, moitié moins sous 80 % de réussite", () => {
+    const beaucoup = Array.from({ length: 60 }, (_, i) => mot(i));
+    const etats = new Map(beaucoup.slice(0, 45).map((m, i) => { let e = repondre(undefined, c(i), T0); e = repondre(e, c(i), T0 + MINUTE); return [c(i), e] as const; }));
+    const f = composerFile(demande(etats, T0 + 2 * JOUR, { notions: beaucoup, source: beaucoup.map((m) => m.id) }));
+    expect(f).toMatchObject({ frein: "retard", dues: 45, a_revoir: 20, nouvelles: 0 });
+    expect(composerFile(demande(new Map(), T0, { reussite_recente: 0.79 }))).toMatchObject({ frein: "reussite", nouvelles: 5 });
+    expect(composerFile(demande(new Map(), T0, { reussite_recente: 0.8 }))).toMatchObject({ frein: "aucun", nouvelles: 10 });
+    expect(composerFile(demande(new Map(), T0, { reussite_recente: null })).frein).toBe("aucun");
+  });
+  it("les suites débloquées ne prennent jamais toute la place des mots inédits", () => {
+    const etats = new Map(Array.from({ length: 20 }, (_, i) => [c(i), repondre(undefined, c(i), T0, "facile")] as const));
+    const f = composerFile(demande(etats, T0 + 2 * JOUR, { nouvelles_par_jour: 5 }));
+    expect(f.cartes.filter((x) => x.facette === "decoder")).toHaveLength(3);
+    expect(f.cartes.filter((x) => x.facette === "comprendre")).toHaveLength(2);
+  });
   it("une facette débloquée passe avant les mots nouveaux quand la carte sœur n'est pas due", () => {
     let e = repondre(undefined, c(0), T0, "facile"); // 4 jours
     const f = composerFile(demande(new Map([[c(0), e]]), T0 + 2 * JOUR));
-    expect(f.cartes[0]!.carte).toBe(c(0, "evoquer"));
+    expect(f.cartes[0]!.carte).toBe(c(0, "decoder")); // lire avant de dire
     e = repondre(undefined, c(0), T0, "a_revoir"); // jamais réussie : rien n'est débloqué
     expect(composerFile(demande(new Map([[c(0), e]]), T0 + 2 * JOUR)).cartes.map((x) => x.carte)).not.toContain(c(0, "evoquer"));
   });
@@ -91,13 +106,14 @@ describe("T-SES : composition", () => {
     expect(f2.cartes.filter((x) => x.notion.startsWith("g_")).map((x) => x.notion)).toEqual([gid(3), gid(1)]);
     expect(composerFile(demande(new Map(), T0, { notions, source_grammaire: [gid(2)] })).cartes.some((x) => x.notion.startsWith("g_"))).toBe(false); // pas de phrase : pas de carte
   });
-  it("lecture des kanji pour tous les mots : seulement si le réglage est actif, et après evoquer", () => {
+  it("lecture des kanji pour tous les mots : avant de dire si le réglage est actif ; sinon on passe directement à dire", () => {
     const simple = mots.map((m) => ({ ...m, etudes: [{ id: "e1", facettes: ["comprendre", "evoquer"] }] }) as Lexeme);
-    const etats = new Map([[c(0), repondre(undefined, c(0), T0 - 9 * JOUR, "facile")], [c(0, "evoquer"), repondre(undefined, c(0, "evoquer"), T0 - 2 * JOUR, "facile")]]);
-    etats.set(c(0), { ...etats.get(c(0))!, echeance: T0 + 9 * JOUR });
-    const cartes = (p: boolean) => composerFile(demande(etats, T0, { notions: simple, decoder_partout: p })).cartes.map((x) => x.carte);
-    expect(cartes(false)).not.toContain(c(0, "decoder"));
-    expect(cartes(true)).toContain(c(0, "decoder"));
+    const etats = new Map([[c(0), { ...repondre(undefined, c(0), T0 - 9 * JOUR, "facile"), echeance: T0 + 9 * JOUR }]]);
+    const cartes = (plus: object) => composerFile(demande(etats, T0, { notions: simple, ...plus })).cartes.map((x) => x.carte);
+    expect(cartes({ decoder_partout: true })).toContain(c(0, "decoder"));
+    expect(cartes({ decoder_partout: true })).not.toContain(c(0, "evoquer"));
+    expect(cartes({ decoder_partout: false })).toContain(c(0, "evoquer"));
+    expect(cartes({ decoder_partout: true, suspendues: new Set([c(0, "decoder")]) })).toContain(c(0, "evoquer")); // lecture arrêtée : dire reste possible
   });
 });
 

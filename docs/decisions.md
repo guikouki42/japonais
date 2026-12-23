@@ -77,3 +77,15 @@ Recommandation : garder le planificateur simple en V1 ; comparer sur le **journa
 - Les paquets contenant le français de JMdict sont **privés** (droits des compilateurs) ; le site ne contient que l'attribution.
 - Ambiguïté de `evoquer` limitée aux mots **étudiés** : sinon 8 000 mots installés rendraient presque toutes les cartes auto-évaluées.
 - Le sens anglais vient de JMdict et non de la liste JLPT (erreur constatée sur 臭い).
+
+## Avis externes et arbitrages (2026-12-23)
+
+Deux avis d'IA externes. Quatre points opposés, **tranchés par l'utilisateur** :
+
+1. Ordre : comprendre → **lire les kanji → dire** (remplace §12.9 et D10 : la lecture des kanji est active par défaut).
+2. **5** nouvelles cartes de vocabulaire par jour au départ, avec frein automatique (0 au-delà de 40 révisions en attente, moitié sous 80 % de réussite sur 7 jours) [Provisoire].
+3. Contexte : expressions courtes, puis 300 à 500 phrases liées à la grammaire.
+4. Après un oubli : reprise à 1 jour, inchangée jusqu'aux données réelles.
+
+Écarté car déjà vrai : la « tolérance aux fautes de frappe » n'existe pas, une voyelle longue ou un っ manquant est une erreur.
+Au moins 40 % du quota reste réservé aux mots inédits [Provisoire].

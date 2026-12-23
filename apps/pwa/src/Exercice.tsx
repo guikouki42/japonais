@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import {
-  ajouterLecture, apercuDelais, cleMot, corrigerSaisie, exercicesPossibles, indiceProgressif, motsDeMemeGlose, motsProches, poserTrou, qcmSens,
+  ajouterLecture, apercuDelais, cleMot, corrigerSaisie, exercicesPossibles, indiceProgressif, modifierSurcharge, motsDeMemeGlose, motsProches, poserTrou, qcmSens,
   romajiVersKana, saisieInvalide, texteGloses, type CarteDef, type EtatCarte, type Option, type TrouPose,
 } from "@japonais/domaine";
 import type { EvenementTentative, Exercice as TypeExercice, Grammaire, Lexeme, Note, Phrase } from "@japonais/schemas";
@@ -108,6 +108,13 @@ function ExemplePhrase({ phrase }: { phrase: Phrase }) {
   return <div class="exemple"><p lang="ja">{phrase.ja}</p><p class="discret" lang="ja">{phrase.lecture_kana}</p><p class="discret">{phrase.traductions.fr}</p></div>;
 }
 
+/** Vocabulaire passif : on garde « comprendre » et « lire », on arrête « dire ». Réversible dans la fiche du mot. */
+function LireSuffit({ base, d, def, mot, surErreur, onFait }: PropsExercice & { mot: Lexeme; onFait: () => void }) {
+  if (def.facette !== "evoquer") return null;
+  const charge = modifierSurcharge(mot.id, d.surcharges.get(mot.id), { suspendre: def.carte });
+  return <button class="lien" onClick={() => void base.enregistrer({ type: "surcharge_notion", charge }, decalageLocal()).then(() => { d.surcharges.set(mot.id, charge); onFait(); }, (e) => surErreur(messageErreur(e)))}>Le comprendre me suffit</button>;
+}
+
 // ------------------------------------------------------------------------------------------------ découverte
 
 function Decouverte(p: PropsExercice & { mot: Lexeme | undefined; grammaire: Grammaire | undefined }) {
@@ -162,6 +169,7 @@ function CarteAuto(p: PropsExercice & { mot: Lexeme }) {
     <div class="carte">
       {retournee ? <><p class="question">{QUESTIONS[def.facette]}</p><Fiche mot={mot} etude={def.etude} /></> : <Recto mot={mot} def={def} />}
       {retournee && <OutilsNotion base={base} notion={mot.id} surcharges={d.surcharges} />}
+      {retournee && <LireSuffit {...p} onFait={() => p.surFin("neutralisee", d.etats.get(def.carte))} />}
       {retournee && autres.length > 0 && <p class="discret">Même traduction : <span lang="ja">{autres.slice(0, 4).map((m) => ecriture(m).graphie).join("、")}</span>. Si tu as pensé à l'un d'eux, ce n'est pas une faute de sens.</p>}
       <Actions>
         {!retournee
@@ -291,6 +299,7 @@ function Saisie(p: PropsExercice & { mot: Lexeme }) {
   const [synonyme, setSynonyme] = useState<Lexeme | null>(null);
   const [resultat, setResultat] = useState<{ id: string; juste: boolean; type?: string | undefined; confondu?: string | undefined; reponse: string } | null>(null);
   const [neutre, setNeutre] = useState("");
+  const [passif, setPassif] = useState(false);
   const { graphie, lecture } = ecriture(mot, def.etude);
   const kana = romajiVersKana(texte);
   useEffect(() => champ.current?.focus(), []);
@@ -336,7 +345,8 @@ function Saisie(p: PropsExercice & { mot: Lexeme }) {
           : !resultat.juste && resultat.reponse && (def.facette === "evoquer" && resultat.type === "confusion"
             ? <button class="lien" onClick={() => void annuler(true)}>Ce mot est aussi valide</button>
             : <Contester fait={false} onClick={() => void annuler(false)} />)}
-        <Actions><Continuer onClick={() => p.surFin(neutre ? "neutralisee" : "repondu", r.etat.current)} /></Actions>
+        {passif ? <p class="succes" role="status">Noté : on ne te demandera plus de dire ce mot.</p> : <LireSuffit {...p} onFait={() => setPassif(true)} />}
+        <Actions><Continuer onClick={() => p.surFin(neutre || passif ? "neutralisee" : "repondu", r.etat.current)} /></Actions>
       </div>
     );
   }

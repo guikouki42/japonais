@@ -1,7 +1,7 @@
 /** Tout ce qu'une séance doit lire dans la base, chargé une fois (les règles sont dans `@japonais/domaine`). */
 import type { Base } from "@japonais/donnees";
 import {
-  ambiguiteEtudiee, composerFile, estLexeme, notionsEtudiees, indexerTrous, motsDeMemeGlose, NOUVELLES_PAR_JOUR, sauvegardeConseillee, sourcesDeNouveautes, statutSuffisant, TAILLES,
+  ambiguiteEtudiee, composerFile, estLexeme, notionsEtudiees, indexerTrous, JOUR, motsDeMemeGlose, reussiteRecente, NOUVELLES_PAR_JOUR, sauvegardeConseillee, sourcesDeNouveautes, statutSuffisant, TAILLES,
   type EtatCarte, type FileSeance, type ModeSeance, type Source, type SurchargeEffective,
 } from "@japonais/domaine";
 import type { Grammaire, Lexeme, Phrase, Relation, Statut, Unite } from "@japonais/schemas";
@@ -60,7 +60,7 @@ export async function chargerEtude(base: Base): Promise<DonneesEtude> {
   const mode: ModeSeance = reglages.get("mode_seance") === "trajet" ? "trajet" : "etude";
   const n = Number(reglages.get("nouvelles_par_jour"));
   const nouvelles_par_jour = Number.isInteger(n) && n >= 0 && n <= 50 && reglages.has("nouvelles_par_jour") ? n : NOUVELLES_PAR_JOUR;
-  const decoder_partout = reglages.get("decoder_partout") === true;
+  const decoder_partout = reglages.get("decoder_partout") !== false; // actif par défaut
   const a_etudier = new Set([...reglages].flatMap(([k, v]) => (k.startsWith(CLE_ETUDIER) && v === true ? [k.slice(CLE_ETUDIER.length)] : [])));
   const trous = indexerTrous(notions);
   const memeGlose = new Map<string, Set<string>>();
@@ -75,10 +75,13 @@ export async function chargerEtude(base: Base): Promise<DonneesEtude> {
   const sauvegarde = Number(reglages.get(CLE_SAUVEGARDE) ?? 0);
   const depuis = await base.reponsesDepuis(Number.isFinite(sauvegarde) ? sauvegarde : 0);
   const sauvegarder = sauvegardeConseillee({ reponses_depuis: depuis.nombre, premiere_depuis: depuis.premiere, maintenant: Date.now() });
+  const maintenant = Date.now();
+  const reussite_recente = reussiteRecente(await base.tentativesDepuis(maintenant - 7 * JOUR), maintenant);
   const file = composerFile({
+    reussite_recente,
     notions, source: [...a_etudier, ...(source?.notions ?? []).filter((x) => permis.has(x))], source_grammaire: (source_grammaire?.notions ?? []).filter((x) => permis.has(x)), etats, relations, avec_trou: trous, proches,
     suspendues: new Set([...surcharges.values()].flatMap((s) => s.cartes_suspendues ?? [])),
-    decoder_partout, nouvelles_par_jour, taille: TAILLES[mode], maintenant: Date.now(), decalage_min: decalageLocal(),
+    decoder_partout, nouvelles_par_jour, taille: TAILLES[mode], maintenant, decalage_min: decalageLocal(),
   });
   return { lexemes, grammaires, phrases, relations, trous, ambigu, ambigu_etudie: ambiguiteEtudiee(ambigu, notionsEtudiees(etats)), etats, surcharges, sources, source, source_grammaire, mode, nouvelles_par_jour, decoder_partout, a_etudier, proches, file, statut_minimal, sauvegarder, reglages, unites: parcours.flatMap((p) => p.unites) };
 }

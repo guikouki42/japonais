@@ -70,6 +70,12 @@ export function performanceRecente(evenements: readonly Evenement[], facette: Fa
   return { taux: insuffisant ? null : justes.length / n, n, n_auto: t.length - n, latence_mediane_ms: insuffisant ? null : (latences[Math.floor(latences.length / 2)] ?? null), insuffisant };
 }
 
+/** Réussite corrigée des derniers jours, toutes facettes : sert seulement au frein des nouveautés. Null si trop peu de réponses. */
+export function reussiteRecente(evenements: readonly Evenement[], maintenant: number, jours = 7): number | null {
+  const t = tentativesValables(evenements).filter((x) => x.evt.charge.evaluation === "objectif" && x.ts >= maintenant - jours * JOUR && x.ts <= maintenant);
+  return t.length < MIN_REPONSES_PERFORMANCE ? null : t.filter((x) => x.evt.charge.correct).length / t.length;
+}
+
 export function indicateurs(evenements: readonly Evenement[], etats: ReadonlyMap<string, EtatCarte>, maintenant: number): IndicateursFacette[] {
   const prog = progressionParFacette(etats.values());
   return [...prog.entries()].map(([facette, progression]) => ({

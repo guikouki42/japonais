@@ -204,19 +204,21 @@ describe("T-SCH : planificateur simple", () => {
 describe("T-SCH-05/06 : espacement et chaîne de déblocage", () => {
   const jour = (n: number) => T0 + n * JOUR;
   const succes = (carte: string, ts: number, seq: number) => tent(carte, true, { ts, seq });
-  it("T-SCH-06 : evoquer s'ouvre 24 h après la première réussite de comprendre (même en auto-évaluation)", () => {
+  it("T-SCH-06 : 24 h après comprendre, la lecture des kanji s'ouvre ; dire attend la lecture (même en auto-évaluation)", () => {
     const e = construireEtats([tent(C1, true, { ts: T0, seq: 1, evaluation: "auto" })], CFG);
     const m = new Map([["comprendre" as const, e.get(C1)!]]);
-    expect(facetteOuverte("evoquer", m, T0 + 23 * HEURE).ouverte).toBe(false);
-    expect(facetteOuverte("evoquer", m, T0 + 24 * HEURE).ouverte).toBe(true);
-    expect(facetteOuverte("decoder", m, T0 + 10 * JOUR).ouverte).toBe(false); // exige evoquer
-    const e2 = construireEtats([tent(C1, false, { ts: T0, seq: 1 })], CFG);
-    expect(facetteOuverte("evoquer", new Map([["comprendre" as const, e2.get(C1)!]]), T0 + 5 * JOUR).ouverte).toBe(false);
+    expect(facetteOuverte("decoder", m, T0 + 23 * HEURE, true).ouverte).toBe(false);
+    expect(facetteOuverte("decoder", m, T0 + 24 * HEURE, true).ouverte).toBe(true);
+    expect(facetteOuverte("evoquer", m, T0 + 10 * JOUR, true).ouverte).toBe(false); // exige la lecture
+    expect(facetteOuverte("evoquer", m, T0 + 24 * HEURE, false).ouverte).toBe(true); // mot sans kanji
+    const rate = construireEtats([tent(C1, false, { ts: T0, seq: 1 })], CFG);
+    expect(facetteOuverte("decoder", new Map([["comprendre" as const, rate.get(C1)!]]), T0 + 5 * JOUR, true).ouverte).toBe(false);
   });
-  it("T-SCH-06 : decoder après evoquer + 24 h", () => {
-    const e = construireEtats([succes(C2, T0, 1)], CFG);
-    const m = new Map([["evoquer" as const, e.get(C2)!]]);
-    expect(facetteOuverte("decoder", m, T0 + 25 * HEURE).ouverte).toBe(true);
+  it("T-SCH-06 : dire s'ouvre 24 h après la première lecture réussie", () => {
+    const lu = "w_aaaaaaaaaa~e1~decoder";
+    const m = new Map([["decoder" as const, construireEtats([succes(lu, T0, 1)], CFG).get(lu)!]]);
+    expect(facetteOuverte("evoquer", m, T0 + 23 * HEURE, true).ouverte).toBe(false);
+    expect(facetteOuverte("evoquer", m, T0 + 25 * HEURE, true).ouverte).toBe(true);
   });
   it("T-SCH-05 : une seule facette par notion et par jour, sauf apprentissage", () => {
     const e = construireEtats([succes(C1, jour(3), 1), succes(C1, jour(3) + 11 * MINUTE, 2)], CFG);

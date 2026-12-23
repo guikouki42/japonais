@@ -229,6 +229,15 @@ export class Base {
     });
   }
 
+  /** Réponses et contestations depuis un instant (frein des nouveautés), sans charger tout le journal. */
+  async tentativesDepuis(ts: number): Promise<Evenement[]> {
+    return transaction(this.db, ["evenements"], "readonly", async (tx) => {
+      const index = tx.objectStore("evenements").index("type_ts");
+      const lire = async (type: string) => ((await req(index.getAll(IDBKeyRange.bound([type, ts], [type, Infinity])))) as EnregistrementEvenement[]).map((e) => e.evt);
+      return [...(await lire("tentative")), ...(await lire("contestation"))];
+    });
+  }
+
   /** Réponses données depuis un instant : pour le rappel de sauvegarde, sans charger tout le journal. */
   async reponsesDepuis(ts: number): Promise<{ nombre: number; premiere: number | null }> {
     return transaction(this.db, ["evenements"], "readonly", async (tx) => {

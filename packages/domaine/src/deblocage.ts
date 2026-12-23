@@ -1,7 +1,8 @@
 /**
  * Chaîne de déblocage des facettes (§13.5) et règle d'espacement entre facettes sœurs (§6.3).
- *  - `evoquer` : 24 h après la première réussite de `comprendre` (toute évaluation, objective ou auto).
- *  - `decoder` : 24 h après la première réussite de `evoquer`.
+ *  - `decoder` (mots en kanji) : 24 h après la première réussite de `comprendre` (toute évaluation, objective ou auto).
+ *  - `evoquer` : 24 h après la première réussite de `decoder`, ou de `comprendre` si le mot n'a pas de carte `decoder`.
+ *    Ordre choisi par l'utilisateur le 2026-12-23 : lire avant de dire, car il vit au Japon.
  *  - Au plus une facette par notion et par jour (hors étapes d'apprentissage).
  */
 import { decomposerIdCarte, type Facette } from "@japonais/schemas";
@@ -10,13 +11,14 @@ import { HEURE, jourLocal } from "./temps";
 
 export const DELAI_DEBLOCAGE_MS = 24 * HEURE;
 
-const PREREQUIS: Partial<Record<Facette, Facette>> = { evoquer: "comprendre", decoder: "evoquer" };
+const prerequis = (f: Facette, decoder_actif: boolean): Facette | undefined =>
+  f === "decoder" ? "comprendre" : f === "evoquer" ? (decoder_actif ? "decoder" : "comprendre") : undefined;
 
 export type VerdictDeblocage = { ouverte: true } | { ouverte: false; raison: string; a_partir_de?: number };
 
 /** `etats` : états des cartes de la même notion et de la même étude, indexés par facette. */
-export function facetteOuverte(facette: Facette, etats: ReadonlyMap<Facette, EtatCarte>, maintenant: number): VerdictDeblocage {
-  const requise = PREREQUIS[facette];
+export function facetteOuverte(facette: Facette, etats: ReadonlyMap<Facette, EtatCarte>, maintenant: number, decoder_actif: boolean): VerdictDeblocage {
+  const requise = prerequis(facette, decoder_actif);
   if (!requise) return { ouverte: true };
   const e = etats.get(requise);
   if (!e || e.premiere_reussite === null) return { ouverte: false, raison: `Aucune réussite sur « ${requise} » pour l'instant` };

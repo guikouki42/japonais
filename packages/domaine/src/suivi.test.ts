@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Evenement, Lexeme, Notion, Unite } from "@japonais/schemas";
 import {
-  chercherMots, compterIntroduites, confusionsFrequentes, construireEtats, empreinteEtats, etiquetteCarte, indicateurs, JOUR, modifierSurcharge, notionsRatees,
+  chercherMots, lireCarnet, reussiteRecente, compterIntroduites, confusionsFrequentes, construireEtats, empreinteEtats, etiquetteCarte, indicateurs, JOUR, modifierSurcharge, notionsRatees,
   performanceRecente, planificateurSimple, productionsLibres, sauvegardeConseillee, signalementsOuverts, statutLePlusFaible, statutSuffisant, suivreObjectifs,
 } from "./index";
 
@@ -88,6 +88,16 @@ describe("erreurs, signalements, statuts, recherche, sauvegarde", () => {
     const double = [...l, m("9", "食べる", "たべる", ["manger"])];
     expect(chercherMots(double, "taberu").map((x) => x.id)).toEqual(["1"]);
     expect(chercherMots(double, "taberu", 30, (x) => x === "9").map((x) => x.id)).toEqual(["9"]);
+  });
+  it("carnet : le plus récent d'abord, entrées supprimées ou abîmées ignorées", () => {
+    const r = new Map<string, unknown>([["carnet:1", { texte: "定休日", contexte: "porte d'un café", ts: 1 }], ["carnet:2", { texte: "食堂", ts: 2, notion: W }], ["carnet:3", null], ["carnet:4", { x: 1 }], ["autre", { texte: "x", ts: 3 }]]);
+    expect(lireCarnet(r)).toEqual([{ id: "2", texte: "食堂", contexte: "", ts: 2, notion: W }, { id: "1", texte: "定休日", contexte: "porte d'un café", ts: 1 }]);
+  });
+  it("frein : réussite récente calculée sur les seules réponses corrigées, null sous 20", () => {
+    const j = Array.from({ length: 20 }, (_, i) => rep(W, "comprendre", i < 14));
+    expect(reussiteRecente(j, T0 + JOUR)).toBeCloseTo(0.7);
+    expect(reussiteRecente(j.slice(1), T0 + JOUR)).toBeNull();
+    expect(reussiteRecente([...j, ...Array.from({ length: 50 }, () => rep(W, "comprendre", true, { evaluation: "auto" }))], T0 + JOUR)).toBeCloseTo(0.7);
   });
   it("rappel de sauvegarde : 7 jours ou 100 réponses, jamais sans nouveauté", () => {
     const f = (reponses_depuis: number, j: number | null) => sauvegardeConseillee({ reponses_depuis, premiere_depuis: j === null ? null : T0 - j * JOUR, maintenant: T0 });
