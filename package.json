@@ -1,0 +1,22 @@
+{
+  "name": "japonais",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @japonais/pwa",
+    "build": "npm run build -w @japonais/pwa",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "verifier": "npm run typecheck && npm test && npm run build",
+    "contenu": "tsx packages/outils-contenu/src/cli.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

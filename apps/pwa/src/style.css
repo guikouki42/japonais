@@ -1,0 +1,8 @@
+:root { color-scheme: light dark; font-family: -apple-system, system-ui, sans-serif; }
+body { margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+/* 16 px minimum : évite le zoom automatique d'iOS dans les champs de saisie (T-DEV-05) */
+input, textarea, select, button { font-size: 16px; }
+button { padding: .6rem .9rem; min-height: 44px; }
+dt { font-weight: 600; margin-top: .8rem; }
+dd { margin: 0; overflow-wrap: anywhere; }

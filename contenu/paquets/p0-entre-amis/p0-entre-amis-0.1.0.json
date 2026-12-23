@@ -1,0 +1,2409 @@
+{
+ "id": "p0-entre-amis",
+ "schema": 1,
+ "version": "0.1.0",
+ "portee": "Parcours de validation P0 : parler naturellement entre amis (forme neutre, penser que, dire que, proposition relative)",
+ "licence": "Contenu original (brouillons rédigés par une IA), librement réutilisable dans ce projet",
+ "prive": false,
+ "dependances": [],
+ "notions": [
+  {
+   "id": "w_nw5xrra1f8",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "食べる",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "たべる"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "manger"
+      ],
+      "en": [
+       "to eat"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_2"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_dgbb7r2bkn",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "飲む",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "のむ"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "boire"
+      ],
+      "en": [
+       "to drink"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_1"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_f2fna1939z",
+   "rev": 1,
+   "tags": [
+    "p0",
+    "forme_te_irreguliere"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "行く",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "いく"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "aller"
+      ],
+      "en": [
+       "to go"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_1"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_sm09egbjkp",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "来る",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "くる"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "venir"
+      ],
+      "en": [
+       "to come"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_irr"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_4j607z4adc",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "見る",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "みる"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "voir",
+       "regarder"
+      ],
+      "en": [
+       "to see",
+       "to watch"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_2"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_efvnpvc95h",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "買う",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "かう"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "acheter"
+      ],
+      "en": [
+       "to buy"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_1"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_d60twwetab",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "作る",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "つくる"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "faire",
+       "fabriquer",
+       "préparer (un plat)"
+      ],
+      "en": [
+       "to make"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_1"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_k7n1781fm7",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "話す",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "はなす"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "parler"
+      ],
+      "en": [
+       "to speak",
+       "to talk"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_1"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_xnjyea8mt5",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "読む",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "よむ"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "lire"
+      ],
+      "en": [
+       "to read"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_1"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_b7cwxsbb2t",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "会う",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "あう"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "rencontrer",
+       "retrouver"
+      ],
+      "en": [
+       "to meet"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_1"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_ggb8w7mj1h",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "言う",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "いう"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "dire"
+      ],
+      "en": [
+       "to say"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_1"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_c7nkthhpd1",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "思う",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "おもう"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "penser"
+      ],
+      "en": [
+       "to think"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_1"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_ymxrap5yfy",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "知る",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "しる"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "savoir",
+       "connaître"
+      ],
+      "en": [
+       "to know"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "verbe_1"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_6mn3bt2946",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "忙しい",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "いそがしい"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "occupé"
+      ],
+      "en": [
+       "busy"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "adj_i"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_hz2xr8cm94",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "暇",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "ひま"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "libre (disponible)",
+       "temps libre"
+      ],
+      "en": [
+       "free (time)"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "adj_na"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_2c4f10e3cf",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "元気",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "げんき"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "en forme",
+       "en bonne santé"
+      ],
+      "en": [
+       "healthy",
+       "energetic"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "morphologie": {
+    "classe": "adj_na"
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_8awmx1cm24",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "友達",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "ともだち"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "ami",
+       "amie"
+      ],
+      "en": [
+       "friend"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_1jcwf4vfhd",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "映画",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "えいが"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "film",
+       "cinéma"
+      ],
+      "en": [
+       "movie"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_d4993680f4",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "天気",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "てんき"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "météo",
+       "temps qu'il fait"
+      ],
+      "en": [
+       "weather"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_ebpa0bvkt0",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "明日",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "あした"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "demain"
+      ],
+      "en": [
+       "tomorrow"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_j3vdctwds4",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "昨日",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "きのう"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "hier"
+      ],
+      "en": [
+       "yesterday"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_9t2m9rjd5y",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "約束",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "やくそく"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "promesse",
+       "rendez-vous convenu"
+      ],
+      "en": [
+       "promise",
+       "appointment"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_nzvt00s73t",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "用事",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "ようじ"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "chose à faire",
+       "course",
+       "affaire"
+      ],
+      "en": [
+       "errand",
+       "business"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "w_p8t1c6yqd9",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "mot",
+   "graphies": [
+    {
+     "id": "g1",
+     "texte": "時間",
+     "kanji": true
+    }
+   ],
+   "lectures": [
+    {
+     "id": "r1",
+     "kana": "じかん"
+    }
+   ],
+   "sens": [
+    {
+     "id": "s1",
+     "gloses": {
+      "fr": [
+       "temps (durée)",
+       "heure"
+      ],
+      "en": [
+       "time",
+       "hour"
+      ]
+     },
+     "categories": []
+    }
+   ],
+   "etudes": [
+    {
+     "id": "e1",
+     "cible": {
+      "graphie": "g1",
+      "lecture": "r1",
+      "sens": [
+       "s1"
+      ]
+     },
+     "facettes": [
+      "comprendre",
+      "evoquer",
+      "decoder"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "g_803tjj8m7q",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "grammaire",
+   "titre": {
+    "fr": "Forme neutre (普通形) : présent, négatif, passé"
+   },
+   "motif": "V-る / V-ない / V-た / V-なかった",
+   "s_attache_a": "verbes, adjectifs en い, adjectifs en な, noms",
+   "explication": {
+    "fr": "La forme neutre est la forme « non polie », utilisée entre amis et à l'intérieur de phrases plus longues. Verbes : 食べる (présent), 食べない (négatif), 食べた (passé), 食べなかった (passé négatif). Adjectifs en い : 忙しい, 忙しくない, 忙しかった, 忙しくなかった. Adjectifs en な et noms : 暇だ, 暇じゃない, 暇だった, 暇じゃなかった. À la forme neutre, on n'ajoute pas です."
+   },
+   "erreurs_frequentes": [
+    {
+     "faux": "忙しいでした",
+     "pourquoi": {
+      "fr": "Au passé, c'est l'adjectif en い lui-même qui change : 忙しかった (neutre) ou 忙しかったです (poli)."
+     }
+    }
+   ],
+   "etudes": [
+    {
+     "id": "e1",
+     "facettes": [
+      "reconnaitre_forme"
+     ]
+    }
+   ],
+   "exemples": [
+    "s_9g3088a8rm",
+    "s_q67a7yapse",
+    "s_5bqj37fhbh",
+    "s_bhsf7ch9gp",
+    "s_5eypq17em5",
+    "s_makk3xhf2w",
+    "s_5wqr6r3mkx",
+    "s_9e05rex2td"
+   ]
+  },
+  {
+   "id": "g_7250rb0cb1",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "grammaire",
+   "titre": {
+    "fr": "〜と思います (penser que)"
+   },
+   "motif": "forme neutre + と思います",
+   "s_attache_a": "propositions entières",
+   "explication": {
+    "fr": "Pour donner une opinion ou une supposition, on place la forme neutre devant と思います : 明日は天気がいいと思います. Avec un nom ou un adjectif en な, on ajoute だ : 暇だと思います. Pour dire « je pense que non », on met la proposition au négatif : 雨が降らないと思います."
+   },
+   "erreurs_frequentes": [
+    {
+     "faux": "いいですと思います",
+     "pourquoi": {
+      "fr": "Devant と, on utilise la forme neutre (いい) et non la forme polie (いいです)."
+     }
+    }
+   ],
+   "etudes": [
+    {
+     "id": "e1",
+     "facettes": [
+      "reconnaitre_forme"
+     ]
+    }
+   ],
+   "exemples": [
+    "s_w033gk4pqq",
+    "s_5eypq17em5",
+    "s_makk3xhf2w"
+   ]
+  },
+  {
+   "id": "g_8drpbyabp8",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "grammaire",
+   "titre": {
+    "fr": "〜と言います (dire que)"
+   },
+   "motif": "forme neutre + と言います",
+   "s_attache_a": "propositions entières",
+   "explication": {
+    "fr": "Pour rapporter ce que quelqu'un a dit sans le citer mot à mot, on place la forme neutre devant と言いました : 友達は明日来ないと言いました. Le temps de la proposition est celui des paroles d'origine. Pour citer exactement, on met les paroles entre 「」 puis と言いました."
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "facettes": [
+      "reconnaitre_forme"
+     ]
+    }
+   ],
+   "exemples": [
+    "s_5wqr6r3mkx",
+    "s_9e05rex2td"
+   ]
+  },
+  {
+   "id": "g_aypbre421a",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "grammaire",
+   "titre": {
+    "fr": "Proposition relative : proposition + nom"
+   },
+   "motif": "forme neutre + nom",
+   "s_attache_a": "noms",
+   "explication": {
+    "fr": "Une proposition à la forme neutre placée directement devant un nom le précise (en français : « que », « qui », « où »). 昨日見た映画 = le film que j'ai vu hier. Il n'y a pas de pronom relatif. Le sujet de la proposition prend が (ou の), pas は. Même construction avec 約束, 時間, 用事 : 友達と会う約束 (un rendez-vous pour voir un ami)."
+   },
+   "etudes": [
+    {
+     "id": "e1",
+     "facettes": [
+      "reconnaitre_forme"
+     ]
+    }
+   ],
+   "exemples": [
+    "s_15xnae3nsb",
+    "s_9dc6hpjzr2",
+    "s_sssrx6bsd7",
+    "s_9g3088a8rm"
+   ]
+  },
+  {
+   "id": "s_15xnae3nsb",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "phrase",
+   "ja": "明日は友達と会う約束があります。",
+   "lecture_kana": "あしたはともだちとあうやくそくがあります。",
+   "traductions": {
+    "fr": "Demain, j'ai rendez-vous avec un ami."
+   },
+   "utilise": [
+    {
+     "ref": "w_ebpa0bvkt0",
+     "role": "mot"
+    },
+    {
+     "ref": "w_8awmx1cm24",
+     "role": "mot"
+    },
+    {
+     "ref": "w_b7cwxsbb2t",
+     "role": "mot"
+    },
+    {
+     "ref": "w_9t2m9rjd5y",
+     "role": "mot"
+    },
+    {
+     "ref": "g_aypbre421a",
+     "role": "grammaire"
+    }
+   ],
+   "focus": [
+    "g_aypbre421a",
+    "w_9t2m9rjd5y"
+   ],
+   "trous": [
+    {
+     "id": "t1",
+     "cible": "g_aypbre421a",
+     "segment": "会う",
+     "type": "forme",
+     "distracteurs": [
+      "会います",
+      "会って",
+      "会い"
+     ],
+     "indice": {
+      "fr": "Forme neutre devant le nom"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s_9dc6hpjzr2",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "phrase",
+   "ja": "今日は映画を見る時間がありません。",
+   "lecture_kana": "きょうはえいがをみるじかんがありません。",
+   "traductions": {
+    "fr": "Aujourd'hui, je n'ai pas le temps de regarder un film."
+   },
+   "utilise": [
+    {
+     "ref": "w_1jcwf4vfhd",
+     "role": "mot"
+    },
+    {
+     "ref": "w_4j607z4adc",
+     "role": "mot"
+    },
+    {
+     "ref": "w_p8t1c6yqd9",
+     "role": "mot"
+    },
+    {
+     "ref": "g_aypbre421a",
+     "role": "grammaire"
+    }
+   ],
+   "focus": [
+    "g_aypbre421a",
+    "w_p8t1c6yqd9"
+   ],
+   "trous": [
+    {
+     "id": "t1",
+     "cible": "g_aypbre421a",
+     "segment": "見る",
+     "type": "forme",
+     "distracteurs": [
+      "見ます",
+      "見て",
+      "見に"
+     ],
+     "indice": {
+      "fr": "Forme neutre devant le nom"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s_sssrx6bsd7",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "phrase",
+   "ja": "昨日見た映画は面白かったです。",
+   "lecture_kana": "きのうみたえいがはおもしろかったです。",
+   "traductions": {
+    "fr": "Le film que j'ai vu hier était intéressant."
+   },
+   "utilise": [
+    {
+     "ref": "w_j3vdctwds4",
+     "role": "mot"
+    },
+    {
+     "ref": "w_4j607z4adc",
+     "role": "mot"
+    },
+    {
+     "ref": "w_1jcwf4vfhd",
+     "role": "mot"
+    },
+    {
+     "ref": "g_aypbre421a",
+     "role": "grammaire"
+    }
+   ],
+   "focus": [
+    "g_aypbre421a",
+    "w_1jcwf4vfhd"
+   ],
+   "trous": [
+    {
+     "id": "t1",
+     "cible": "g_aypbre421a",
+     "segment": "見た",
+     "type": "forme",
+     "distracteurs": [
+      "見ます",
+      "見て",
+      "見に"
+     ],
+     "indice": {
+      "fr": "Passé neutre devant le nom"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s_9g3088a8rm",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "phrase",
+   "ja": "昨日会った友達は元気だった。",
+   "lecture_kana": "きのうあったともだちはげんきだった。",
+   "traductions": {
+    "fr": "L'ami que j'ai vu hier était en forme."
+   },
+   "utilise": [
+    {
+     "ref": "w_j3vdctwds4",
+     "role": "mot"
+    },
+    {
+     "ref": "w_b7cwxsbb2t",
+     "role": "mot"
+    },
+    {
+     "ref": "w_8awmx1cm24",
+     "role": "mot"
+    },
+    {
+     "ref": "w_2c4f10e3cf",
+     "role": "mot"
+    },
+    {
+     "ref": "g_aypbre421a",
+     "role": "grammaire"
+    },
+    {
+     "ref": "g_803tjj8m7q",
+     "role": "grammaire"
+    }
+   ],
+   "focus": [
+    "g_aypbre421a",
+    "w_8awmx1cm24"
+   ],
+   "trous": [
+    {
+     "id": "t1",
+     "cible": "g_aypbre421a",
+     "segment": "会った",
+     "type": "forme",
+     "distracteurs": [
+      "会う",
+      "会います",
+      "会って"
+     ],
+     "indice": {
+      "fr": "Passé neutre devant le nom"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s_q67a7yapse",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "phrase",
+   "ja": "昨日は忙しかった。",
+   "lecture_kana": "きのうはいそがしかった。",
+   "traductions": {
+    "fr": "Hier, j'étais occupé."
+   },
+   "utilise": [
+    {
+     "ref": "w_j3vdctwds4",
+     "role": "mot"
+    },
+    {
+     "ref": "w_6mn3bt2946",
+     "role": "mot"
+    },
+    {
+     "ref": "g_803tjj8m7q",
+     "role": "grammaire"
+    }
+   ],
+   "focus": [
+    "g_803tjj8m7q",
+    "w_6mn3bt2946"
+   ],
+   "trous": [
+    {
+     "id": "t1",
+     "cible": "g_803tjj8m7q",
+     "segment": "忙しかった",
+     "type": "forme",
+     "distracteurs": [
+      "忙しいでした",
+      "忙しかったです",
+      "忙しくて"
+     ],
+     "indice": {
+      "fr": "Style neutre : pas de です"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s_5bqj37fhbh",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "phrase",
+   "ja": "今日は暇じゃない。",
+   "lecture_kana": "きょうはひまじゃない。",
+   "traductions": {
+    "fr": "Aujourd'hui, je ne suis pas libre."
+   },
+   "utilise": [
+    {
+     "ref": "w_hz2xr8cm94",
+     "role": "mot"
+    },
+    {
+     "ref": "g_803tjj8m7q",
+     "role": "grammaire"
+    }
+   ],
+   "focus": [
+    "g_803tjj8m7q",
+    "w_hz2xr8cm94"
+   ],
+   "trous": [
+    {
+     "id": "t1",
+     "cible": "g_803tjj8m7q",
+     "segment": "暇じゃない",
+     "type": "forme",
+     "distracteurs": [
+      "暇ない",
+      "暇くない",
+      "暇だない"
+     ],
+     "indice": {
+      "fr": "Style neutre"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s_bhsf7ch9gp",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "phrase",
+   "ja": "昨日は何も食べなかった。",
+   "lecture_kana": "きのうはなにもたべなかった。",
+   "traductions": {
+    "fr": "Hier, je n'ai rien mangé."
+   },
+   "utilise": [
+    {
+     "ref": "w_j3vdctwds4",
+     "role": "mot"
+    },
+    {
+     "ref": "w_nw5xrra1f8",
+     "role": "mot"
+    },
+    {
+     "ref": "g_803tjj8m7q",
+     "role": "grammaire"
+    }
+   ],
+   "focus": [
+    "g_803tjj8m7q",
+    "w_nw5xrra1f8"
+   ],
+   "trous": [
+    {
+     "id": "t1",
+     "cible": "g_803tjj8m7q",
+     "segment": "食べなかった",
+     "type": "forme",
+     "distracteurs": [
+      "食べないだった",
+      "食べなくなかった",
+      "食べませんでした"
+     ],
+     "indice": {
+      "fr": "Style neutre : passé négatif"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s_w033gk4pqq",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "phrase",
+   "ja": "明日は天気がいいと思います。",
+   "lecture_kana": "あしたはてんきがいいとおもいます。",
+   "traductions": {
+    "fr": "Je pense qu'il fera beau demain."
+   },
+   "utilise": [
+    {
+     "ref": "w_ebpa0bvkt0",
+     "role": "mot"
+    },
+    {
+     "ref": "w_d4993680f4",
+     "role": "mot"
+    },
+    {
+     "ref": "w_c7nkthhpd1",
+     "role": "mot"
+    },
+    {
+     "ref": "g_7250rb0cb1",
+     "role": "grammaire"
+    }
+   ],
+   "focus": [
+    "g_7250rb0cb1",
+    "w_c7nkthhpd1"
+   ],
+   "trous": [
+    {
+     "id": "t1",
+     "cible": "g_7250rb0cb1",
+     "segment": "いい",
+     "type": "forme",
+     "distracteurs": [
+      "いいです",
+      "いいだ"
+     ],
+     "indice": {
+      "fr": "Forme neutre devant と"
+     }
+    },
+    {
+     "id": "t2",
+     "cible": "g_7250rb0cb1",
+     "segment": "と",
+     "type": "particule",
+     "distracteurs": [
+      "が",
+      "を",
+      "に"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s_5eypq17em5",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "phrase",
+   "ja": "彼は今日暇だと思います。",
+   "lecture_kana": "かれはきょうひまだとおもいます。",
+   "traductions": {
+    "fr": "Je pense qu'il est libre aujourd'hui."
+   },
+   "utilise": [
+    {
+     "ref": "w_hz2xr8cm94",
+     "role": "mot"
+    },
+    {
+     "ref": "w_c7nkthhpd1",
+     "role": "mot"
+    },
+    {
+     "ref": "g_7250rb0cb1",
+     "role": "grammaire"
+    },
+    {
+     "ref": "g_803tjj8m7q",
+     "role": "grammaire"
+    }
+   ],
+   "focus": [
+    "g_7250rb0cb1",
+    "w_hz2xr8cm94"
+   ],
+   "trous": [
+    {
+     "id": "t1",
+     "cible": "g_7250rb0cb1",
+     "segment": "だ",
+     "type": "forme",
+     "distracteurs": [
+      "です",
+      "の",
+      "な"
+     ],
+     "indice": {
+      "fr": "Après un adjectif en な ou un nom"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s_makk3xhf2w",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "phrase",
+   "ja": "明日は雨が降らないと思います。",
+   "lecture_kana": "あしたはあめがふらないとおもいます。",
+   "traductions": {
+    "fr": "Je ne pense pas qu'il pleuve demain."
+   },
+   "utilise": [
+    {
+     "ref": "w_ebpa0bvkt0",
+     "role": "mot"
+    },
+    {
+     "ref": "w_c7nkthhpd1",
+     "role": "mot"
+    },
+    {
+     "ref": "g_7250rb0cb1",
+     "role": "grammaire"
+    },
+    {
+     "ref": "g_803tjj8m7q",
+     "role": "grammaire"
+    }
+   ],
+   "focus": [
+    "g_7250rb0cb1",
+    "w_c7nkthhpd1"
+   ],
+   "trous": [
+    {
+     "id": "t1",
+     "cible": "g_7250rb0cb1",
+     "segment": "降らない",
+     "type": "forme",
+     "distracteurs": [
+      "降りません",
+      "降らなかった",
+      "降って"
+     ],
+     "indice": {
+      "fr": "Négatif neutre devant と"
+     }
+    }
+   ]
+  },
+  {
+   "id": "s_5wqr6r3mkx",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "phrase",
+   "ja": "友達は明日来ないと言いました。",
+   "lecture_kana": "ともだちはあしたこないといいました。",
+   "traductions": {
+    "fr": "Mon ami a dit qu'il ne viendrait pas demain."
+   },
+   "utilise": [
+    {
+     "ref": "w_8awmx1cm24",
+     "role": "mot"
+    },
+    {
+     "ref": "w_ebpa0bvkt0",
+     "role": "mot"
+    },
+    {
+     "ref": "w_sm09egbjkp",
+     "role": "mot"
+    },
+    {
+     "ref": "w_ggb8w7mj1h",
+     "role": "mot"
+    },
+    {
+     "ref": "g_8drpbyabp8",
+     "role": "grammaire"
+    },
+    {
+     "ref": "g_803tjj8m7q",
+     "role": "grammaire"
+    }
+   ],
+   "focus": [
+    "g_8drpbyabp8",
+    "w_ggb8w7mj1h"
+   ],
+   "trous": [
+    {
+     "id": "t1",
+     "cible": "g_8drpbyabp8",
+     "segment": "と",
+     "type": "particule",
+     "distracteurs": [
+      "が",
+      "を",
+      "に"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s_9e05rex2td",
+   "rev": 1,
+   "tags": [
+    "p0"
+   ],
+   "provenance": {
+    "origine": "ia",
+    "source": "Rédigé par une IA pour le parcours P0 (brouillon : à vérifier dans un dictionnaire et avec le manuel)",
+    "statut": "brouillon"
+   },
+   "type": "phrase",
+   "ja": "彼は知らないと言いました。",
+   "lecture_kana": "かれはしらないといいました。",
+   "traductions": {
+    "fr": "Il a dit qu'il ne savait pas."
+   },
+   "utilise": [
+    {
+     "ref": "w_ymxrap5yfy",
+     "role": "mot"
+    },
+    {
+     "ref": "w_ggb8w7mj1h",
+     "role": "mot"
+    },
+    {
+     "ref": "g_8drpbyabp8",
+     "role": "grammaire"
+    },
+    {
+     "ref": "g_803tjj8m7q",
+     "role": "grammaire"
+    }
+   ],
+   "focus": [
+    "g_8drpbyabp8",
+    "w_ggb8w7mj1h"
+   ],
+   "trous": [
+    {
+     "id": "t1",
+     "cible": "g_8drpbyabp8",
+     "segment": "と",
+     "type": "particule",
+     "distracteurs": [
+      "が",
+      "を",
+      "に"
+     ]
+    }
+   ]
+  }
+ ],
+ "relations": [
+  {
+   "de": "g_803tjj8m7q",
+   "vers": "g_7250rb0cb1",
+   "type": "prerequis_de"
+  },
+  {
+   "de": "g_803tjj8m7q",
+   "vers": "g_8drpbyabp8",
+   "type": "prerequis_de"
+  },
+  {
+   "de": "g_803tjj8m7q",
+   "vers": "g_aypbre421a",
+   "type": "prerequis_de"
+  }
+ ],
+ "parcours": [
+  {
+   "id": "pc_hc8r6kbc5r",
+   "titre": "Parcours de validation P0",
+   "unites": [
+    {
+     "id": "u_36z7w6fxz2",
+     "titre": "Parler naturellement entre amis",
+     "situation": "Discuter avec des amis : dire ce que l'on pense, rapporter ce qui a été dit, parler de ce que l'on a vu ou prévu.",
+     "notions": [
+      "g_803tjj8m7q",
+      "w_nw5xrra1f8",
+      "w_dgbb7r2bkn",
+      "w_f2fna1939z",
+      "w_sm09egbjkp",
+      "w_4j607z4adc",
+      "w_efvnpvc95h",
+      "w_d60twwetab",
+      "w_k7n1781fm7",
+      "w_xnjyea8mt5",
+      "w_b7cwxsbb2t",
+      "w_ggb8w7mj1h",
+      "w_c7nkthhpd1",
+      "w_ymxrap5yfy",
+      "w_6mn3bt2946",
+      "w_hz2xr8cm94",
+      "w_2c4f10e3cf",
+      "w_8awmx1cm24",
+      "w_1jcwf4vfhd",
+      "w_d4993680f4",
+      "w_ebpa0bvkt0",
+      "w_j3vdctwds4",
+      "w_9t2m9rjd5y",
+      "w_nzvt00s73t",
+      "w_p8t1c6yqd9",
+      "g_7250rb0cb1",
+      "g_8drpbyabp8",
+      "g_aypbre421a",
+      "s_15xnae3nsb",
+      "s_9dc6hpjzr2",
+      "s_sssrx6bsd7",
+      "s_9g3088a8rm",
+      "s_q67a7yapse",
+      "s_5bqj37fhbh",
+      "s_bhsf7ch9gp",
+      "s_w033gk4pqq",
+      "s_5eypq17em5",
+      "s_makk3xhf2w",
+      "s_5wqr6r3mkx",
+      "s_9e05rex2td"
+     ],
+     "objectifs": [
+      {
+       "id": "o_tryn7rb1yj",
+       "enonce": {
+        "fr": "Je sais passer une phrase du style poli au style neutre (présent, négatif, passé)."
+       },
+       "indicateurs": {
+        "notions": [
+         "g_803tjj8m7q"
+        ],
+        "facettes": [
+         "reconnaitre_forme"
+        ],
+        "reussite_recente": 0.8,
+        "preuves_objectives": 5
+       }
+      },
+      {
+       "id": "o_kaeqdwcexp",
+       "enonce": {
+        "fr": "Je sais donner mon opinion et rapporter ce que quelqu'un a dit."
+       },
+       "indicateurs": {
+        "notions": [
+         "g_7250rb0cb1",
+         "g_8drpbyabp8"
+        ],
+        "facettes": [
+         "reconnaitre_forme"
+        ],
+        "reussite_recente": 0.8,
+        "preuves_objectives": 5
+       }
+      },
+      {
+       "id": "o_tker4t5kad",
+       "enonce": {
+        "fr": "Je sais préciser un nom avec une proposition (le film que j'ai vu hier)."
+       },
+       "indicateurs": {
+        "notions": [
+         "g_aypbre421a"
+        ],
+        "facettes": [
+         "reconnaitre_forme"
+        ],
+        "reussite_recente": 0.8,
+        "preuves_objectives": 5
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "redirections": []
+}

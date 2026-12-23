@@ -1,0 +1,40 @@
+import { defineConfig } from "vite";
+import preact from "@preact/preset-vite";
+import { VitePWA } from "vite-plugin-pwa";
+import { readFileSync } from "node:fs";
+
+const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string };
+// Sur GitHub Pages, le site vit sous /nom-du-depot/ : le déploiement fournit BASE_PATH.
+const base = process.env["BASE_PATH"] ?? "/";
+
+export default defineConfig({
+  base,
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+    __BUILD_COMMIT__: JSON.stringify(process.env["GITHUB_SHA"]?.slice(0, 7) ?? "local"),
+  },
+  plugins: [
+    preact(),
+    VitePWA({
+      registerType: "prompt", // jamais de rechargement en pleine séance (T-DEV-03)
+      includeAssets: ["apple-touch-icon.png"],
+      manifest: {
+        name: "Japonais",
+        short_name: "Japonais",
+        lang: "fr",
+        display: "standalone",
+        start_url: base,
+        scope: base,
+        background_color: "#ffffff",
+        theme_color: "#1f3a5f",
+        icons: [
+          { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+        ],
+      },
+      workbox: { globPatterns: ["**/*.{js,css,html,png,svg,webmanifest}"] },
+    }),
+  ],
+});
