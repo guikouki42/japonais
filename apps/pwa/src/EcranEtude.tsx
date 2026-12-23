@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { estIntroduction, RETARD_MAX, reinserer, REUSSITE_MIN, revientDansLaSeance, type CarteDef, type EtatCarte } from "@japonais/domaine";
 import { chargerEtude, type DonneesEtude } from "./donnees-etude";
 import { Carnet } from "./Carnet";
+import { Icone } from "./Icones";
 import { Exercice, type Issue } from "./Exercice";
 import { decalageLocal, messageErreur, type PropsEcran } from "./outils";
 
@@ -17,6 +18,7 @@ export function EcranEtude({ base, surSeance, versPaquets, versReglages }: Props
   const [bilan, setBilan] = useState<Bilan | null>(null);
   const compte = useRef<Bilan>({ justes: 0, fausses: 0, auto: 0, ratees: new Map() });
   const seance = useRef("");
+  const nbCartes = useRef(1);
 
   const charger = async (): Promise<DonneesEtude | null> => {
     try { const x = await chargerEtude(base); setD(x); return x; } catch (e) { setErreur(messageErreur(e)); return null; }
@@ -60,7 +62,11 @@ export function EcranEtude({ base, surSeance, versPaquets, versReglages }: Props
     };
     return (
       <section class="seance">
-        <div class="barre"><span class="discret">{file.length} carte{file.length > 1 ? "s" : ""} restante{file.length > 1 ? "s" : ""}</span><button class="lien" onClick={() => void terminer()}>Terminer</button></div>
+        <div class="barre">
+          <button class="quitter" aria-label="Terminer" onClick={() => void terminer()}><Icone nom="fermer" /></button>
+          <div class="progres" aria-hidden="true"><div style={{ width: `${(100 * (nbCartes.current - file.length)) / nbCartes.current}%` }} /></div>
+          <span class="compte" aria-label={`Carte ${nbCartes.current - file.length + 1} sur ${nbCartes.current}`}>{nbCartes.current - file.length + 1} / {nbCartes.current}</span>
+        </div>
         <Exercice
           key={`${def.carte}#${tete.passage}`} base={base} d={d} def={def} seance={seance.current}
           decouvrir={!tete.presentee && !d.etats.get(def.carte)?.repetitions && !d.etats.get(def.carte)?.declaree && estIntroduction(def.facette)}
@@ -94,6 +100,7 @@ export function EcranEtude({ base, surSeance, versPaquets, versReglages }: Props
       seance.current = `s-${Date.now()}`;
       await base.enregistrer({ type: "seance_debut", charge: { id: seance.current, mode: frais.mode } }, decalageLocal());
       compte.current = { justes: 0, fausses: 0, auto: 0, ratees: new Map() };
+      nbCartes.current = frais.file.cartes.length;
       setFile(frais.file.cartes.map((def) => ({ def, presentee: false, passage: 0 })));
       surSeance(true);
     } catch (e) { setErreur(messageErreur(e)); }

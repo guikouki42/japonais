@@ -34,15 +34,15 @@ export default defineConfig({
         display: "standalone",
         start_url: base,
         scope: base,
-        background_color: "#ffffff",
-        theme_color: "#1f3a5f",
+        background_color: "#f5f1e8",
+        theme_color: "#f5f1e8",
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icon-512.png", sizes: "512x512", type: "image/png" },
           { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
-      workbox: { globPatterns: ["**/*.{js,css,html,png,svg,webmanifest}"],
+      workbox: { globPatterns: ["**/*.{js,css,html,png,svg,webmanifest}", "assets/{inter,noto-sans-jp}-*.woff2"],
         // La police n'est téléchargée que si elle est affichée, puis reste disponible hors ligne.
         runtimeCaching: [{ urlPattern: ({ request }) => request.destination === "font", handler: "CacheFirst", options: { cacheName: "polices" } }],
       },

@@ -89,3 +89,12 @@ Deux avis d'IA externes. Quatre points opposés, **tranchés par l'utilisateur**
 
 Écarté car déjà vrai : la « tolérance aux fautes de frappe » n'existe pas, une voyelle longue ou un っ manquant est une erreur.
 Au moins 40 % du quota reste réservé aux mots inédits [Provisoire].
+
+## Design « Japanese Editorial » (2026-12-23)
+
+Proposition validée par l'utilisateur. Étape 1 : jetons communs et écran d'exercice, qui sert de référence. À suivre : accueil, suivi, navigation et bibliothèque.
+
+- Jetons dans `style.css` (`light-dark()`), thème automatique, clair ou sombre par appareil.
+- Écarts acceptés : texte secondaire clair `#5f5f58` (la valeur demandée n'atteignait que 4,0:1) ; erreur en prune, distincte du vermillon, toujours avec un signe et un mot.
+- Un seul bouton vermillon par écran. Les choix d'un QCM disparaissent après la réponse, au profit de la correction.
+- Inter et Noto Sans JP (réduite aux caractères utiles, 640 Ko) sont fournies avec le site et disponibles hors ligne. Icônes Lucide recopiées, sans bibliothèque.

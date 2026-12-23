@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { statutLePlusFaible, texteGloses } from "@japonais/domaine";
 import type { Lexeme, Notion } from "@japonais/schemas";
+import { Icone } from "./Icones";
 import { audio } from "./outils";
 
 export const ecriture = (m: Lexeme, etudeId = "e1") => {
@@ -25,8 +26,8 @@ export function Ecouter({ texte }: { texte: string }) {
   if (!e.disponible) return <p class="discret">{e.raison}</p>;
   return (
     <div class="ecouter">
-      <button type="button" onClick={() => { setMessage(""); audio.lire(texte, (m) => setMessage(`Lecture impossible (${m}).`)); }}>Écouter</button>
-      <span class="discret">voix synthétique, accent parfois inexact</span>
+      <button type="button" onClick={() => { setMessage(""); audio.lire(texte, (m) => setMessage(`Lecture impossible (${m}).`)); }}><Icone nom="ecouter" />Écouter</button>
+      <span class="discret">voix synthétique</span>
       {message && <p role="status">{message}</p>}
     </div>
   );
@@ -41,11 +42,17 @@ export function Badge({ notion, court }: { notion: Notion; court?: boolean }) {
   return court ? <small class="etat">{texte}</small> : <p class="badge">{texte}</p>;
 }
 
+/** Le mot fait le titre de l'écran ; il rapetisse par paliers pour tenir sur la largeur d'un iPhone. */
+export function MotJaponais({ texte }: { texte: string }) {
+  const n = [...texte].length;
+  return <p class={`recto ja ${n > 7 ? "long" : n > 4 ? "moyen" : ""}`} lang="ja">{texte}</p>;
+}
+
 export function Fiche({ mot, etude }: { mot: Lexeme; etude?: string }) {
   const { graphie, lecture } = ecriture(mot, etude);
   return (
     <>
-      <p class="recto ja" lang="ja">{graphie}</p>
+      <MotJaponais texte={graphie} />
       {lecture !== graphie && <p class="lecture" lang="ja">{lecture}</p>}
       <p class="sens">{texteGloses(mot)}</p>
       <Ecouter texte={lecture} />

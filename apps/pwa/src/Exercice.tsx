@@ -6,7 +6,8 @@ import {
 } from "@japonais/domaine";
 import type { EvenementTentative, Exercice as TypeExercice, Grammaire, Lexeme, Note, Phrase } from "@japonais/schemas";
 import { CLE_ETUDIER, type DonneesEtude } from "./donnees-etude";
-import { Badge, Ecouter, ecriture, Fiche } from "./commun";
+import { Badge, Ecouter, ecriture, Fiche, MotJaponais } from "./commun";
+import { Icone } from "./Icones";
 import { OutilsNotion } from "./OutilsNotion";
 import { decalageLocal, dureeLisible, messageErreur, type PropsEcran } from "./outils";
 
@@ -85,18 +86,23 @@ function useReponse({ base, d, def, seance, surErreur }: PropsExercice) {
   return { etat, executer, tenter, contester, latence };
 }
 
-function Proches({ d, mot, confondu }: { d: DonneesEtude; mot: Lexeme; confondu?: string | undefined }) {
-  const liste = useMemo(() => motsProches(mot, d.lexemes.values(), d.relations, motsDeMemeGlose(mot, d.ambigu), confondu), []);
+function Proches({ d, mot, confondu, sauf }: { d: DonneesEtude; mot: Lexeme; confondu?: string | undefined; sauf?: string | undefined }) {
+  const liste = useMemo(() => motsProches(mot, d.lexemes.values(), d.relations, motsDeMemeGlose(mot, d.ambigu), confondu).filter((m) => m.id !== sauf), []);
   if (liste.length === 0) return null;
   return (
-    <div class="proches">
-      <p class="discret">À ne pas confondre avec</p>
-      <ul>{liste.map((m) => { const e = ecriture(m); return <li key={m.id}><span lang="ja">{e.graphie}{e.lecture !== e.graphie ? `（${e.lecture}）` : ""}</span> {texteGloses(m)} <Badge notion={m} court /></li>; })}</ul>
-    </div>
+    <>
+      <dt>À ne pas confondre avec</dt>
+      {liste.map((m) => { const e = ecriture(m); return <dd key={m.id}><span lang="ja">{e.graphie}{e.lecture !== e.graphie ? `（${e.lecture}）` : ""}</span> {texteGloses(m)} <Badge notion={m} court /></dd>; })}
+    </>
   );
 }
 
 const Actions = ({ children }: { children: ComponentChildren }) => <div class="actions">{children}</div>;
+
+/** Signe et mot ensemble : le résultat ne repose jamais sur la couleur seule. */
+const Verdict = ({ juste, texte }: { juste: boolean; texte?: string }) => (
+  <p class={`verdict ${juste ? "ok" : "non"}`} role="status"><Icone nom={juste ? "juste" : "fermer"} />{texte ?? (juste ? "Juste" : "Pas tout à fait")}</p>
+);
 
 function Continuer({ onClick }: { onClick: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -148,7 +154,7 @@ function Recto({ mot, def }: { mot: Lexeme; def: CarteDef }) {
       <p class="question">{QUESTIONS[def.facette]}</p>
       {def.facette === "evoquer"
         ? <><p class="recto">{texteGloses(mot)}</p>{indice && <p class="discret">{indice}</p>}</>
-        : <p class="recto ja" lang="ja">{graphie}</p>}
+        : <MotJaponais texte={graphie} />}
       {def.facette === "comprendre" && lecture !== graphie && <p class="lecture" lang="ja">{lecture}</p>}
     </>
   );
@@ -182,16 +188,8 @@ function CarteAuto(p: PropsExercice & { mot: Lexeme }) {
 
 // ------------------------------------------------------------------------------------------------ QCM
 
-function Options({ options, choisie, japonais, onChoix }: { options: Option[]; choisie: Option | null; japonais: boolean; onChoix: (o: Option) => void }) {
-  return (
-    <div class="options">
-      {options.map((o) => (
-        <button key={o.texte} {...(japonais ? { lang: "ja" } : {})} disabled={choisie !== null} class={choisie === null ? "" : o.correcte ? "juste" : o === choisie ? "faux" : ""} onClick={() => onChoix(o)}>
-          {o.texte}{choisie !== null && o.correcte && <small lang="fr">bonne réponse</small>}{o === choisie && !o.correcte && <small lang="fr">ta réponse</small>}
-        </button>
-      ))}
-    </div>
-  );
+function Options({ options, japonais, onChoix }: { options: Option[]; japonais: boolean; onChoix: (o: Option) => void }) {
+  return <div class="options">{options.map((o) => <button key={o.texte} {...(japonais ? { lang: "ja" } : {})} onClick={() => onChoix(o)}>{o.texte}</button>)}</div>;
 }
 
 /** Réponse jugée fausse à tort (contenu non vérifié) : la tentative est neutralisée, sans effet sur les révisions. */
@@ -217,20 +215,20 @@ function useQcm(p: PropsExercice, type: TypeExercice, libelle: string) {
 function QcmSens(p: PropsExercice & { mot: Lexeme; options: Option[] }) {
   const { mot, def, d } = p;
   const q = useQcm(p, "qcm_sens", ecriture(mot, def.etude).graphie);
-  const faux = q.choisie !== null && !q.choisie.correcte;
+  if (!q.choisie) return <div class="carte"><Recto mot={mot} def={def} /><Options options={p.options} japonais={false} onChoix={(o) => void q.choisir(o, false)} /></div>;
+  const faux = !q.choisie.correcte;
+  const pris = d.lexemes.get(q.choisie.notion ?? "");
   return (
-    <div class="carte">
-      <Recto mot={mot} def={def} />
-      <Options options={p.options} choisie={q.choisie} japonais={false} onChoix={(o) => void q.choisir(o, false)} />
-      {q.choisie && <div class="retour">
-        <p class={faux ? "alerte" : "succes"} role="status">{faux ? "Ce n'est pas ça." : "Juste."}</p>
-        <Ecouter texte={ecriture(mot, def.etude).lecture} />
-        {faux && <Proches d={d} mot={mot} confondu={q.choisie.notion} />}
-        <Badge notion={mot} />
-        <OutilsNotion base={p.base} notion={mot.id} surcharges={d.surcharges} />
-        {faux && <Contester fait={q.neutre} onClick={() => void q.contester()} />}
-        <Actions><Continuer onClick={q.continuer} /></Actions>
-      </div>}
+    <div class="carte retour">
+      <Verdict juste={!faux} />
+      <Fiche mot={mot} etude={def.etude} />
+      {faux && <div class="encart"><dl>
+        <dt>Ta réponse</dt>
+        <dd>{q.choisie.texte} {pris && <span class="discret" lang="ja">{ecriture(pris).graphie}{ecriture(pris).lecture !== ecriture(pris).graphie ? `（${ecriture(pris).lecture}）` : ""}</span>}</dd>
+        <Proches d={d} mot={mot} confondu={q.choisie.notion} sauf={q.choisie.notion} />
+      </dl></div>}
+      <OutilsNotion base={p.base} notion={mot.id} surcharges={d.surcharges} />
+      <Actions><Continuer onClick={q.continuer} />{faux && <Contester fait={q.neutre} onClick={() => void q.contester()} />}</Actions>
     </div>
   );
 }
@@ -240,32 +238,40 @@ function QcmTrou(p: PropsExercice & { type: TypeExercice; trou: TrouPose; gramma
   const q = useQcm(p, p.type, grammaire ? grammaire.motif : trou.trou.segment);
   const [lecture, setLecture] = useState(false);
   const [aide, setAide] = useState(false);
-  const faux = q.choisie !== null && !q.choisie.correcte;
-  return (
-    <div class="carte">
-      <p class="question">Complète la phrase</p>
-      <p class="phrase" lang="ja">{trou.avant}<span class={`trou ${q.choisie ? "rempli" : ""}`}>{q.choisie ? trou.trou.segment : "\u00a0"}</span>{trou.apres}</p>
-      <p>{trou.phrase.traductions.fr}</p>
-      {!q.choisie && <>
+  const phrase = <p class="phrase" lang="ja">{trou.avant}<span class={`trou ${q.choisie ? "rempli" : ""}`}>{q.choisie ? trou.trou.segment : "\u00a0"}</span>{trou.apres}</p>;
+  const traduction = <p class="traduction">{trou.phrase.traductions.fr}</p>;
+  if (!q.choisie) {
+    return (
+      <div class="carte">
+        <p class="question">Complète la phrase</p>
+        {phrase}
+        {traduction}
         {lecture && <p class="discret" lang="ja">{trou.lecture_masquee}</p>}
         {aide && <p class="discret">{trou.trou.indice?.fr}</p>}
         <div>
           {!lecture && trou.lecture_masquee && <button class="lien" onClick={() => setLecture(true)}>Lecture</button>}
           {!aide && trou.trou.indice?.fr && <button class="lien" onClick={() => setAide(true)}>Indice</button>}
         </div>
-      </>}
-      <Options options={trou.options} choisie={q.choisie} japonais onChoix={(o) => void q.choisir(o, lecture || aide)} />
-      {q.choisie && <div class="retour">
-        <p class={faux ? "alerte" : "succes"} role="status">{faux ? "Ce n'est pas ça." : "Juste."}</p>
-        <p class="discret" lang="ja">{trou.phrase.lecture_kana}</p>
-        <Ecouter texte={trou.phrase.ja} />
+        <Options options={trou.options} japonais onChoix={(o) => void q.choisir(o, lecture || aide)} />
+      </div>
+    );
+  }
+  const faux = !q.choisie.correcte;
+  return (
+    <div class="carte retour">
+      <Verdict juste={!faux} />
+      {phrase}
+      <p class="discret" lang="ja">{trou.phrase.lecture_kana}</p>
+      {traduction}
+      <Ecouter texte={trou.phrase.ja} />
+      {(faux || grammaire) && <div class="encart">
+        {faux && <dl><dt>Ta réponse</dt><dd lang="ja">{q.choisie.texte}</dd></dl>}
         {grammaire && <p class="explication">{grammaire.explication.fr}</p>}
-        <Puces {...p} phrase={trou.phrase} />
-        <Badge notion={trou.phrase} />
-        <OutilsNotion base={p.base} notion={trou.phrase.id} surcharges={p.d.surcharges} />
-        {faux && <Contester fait={q.neutre} onClick={() => void q.contester()} />}
-        <Actions><Continuer onClick={q.continuer} /></Actions>
       </div>}
+      <Puces {...p} phrase={trou.phrase} />
+      <Badge notion={trou.phrase} />
+      <OutilsNotion base={p.base} notion={trou.phrase.id} surcharges={p.d.surcharges} />
+      <Actions><Continuer onClick={q.continuer} />{faux && <Contester fait={q.neutre} onClick={() => void q.contester()} />}</Actions>
     </div>
   );
 }
@@ -334,19 +340,25 @@ function Saisie(p: PropsExercice & { mot: Lexeme }) {
 
   if (resultat) {
     return (
-      <div class="carte">
-        <p class={resultat.juste ? "succes" : "alerte"} role="status">{resultat.juste ? "Juste." : resultat.reponse ? "Ce n'est pas ça." : "Voici la réponse."}</p>
-        {!resultat.juste && resultat.reponse && <p>Ta réponse : <span lang="ja">{resultat.reponse}</span></p>}
-        {!resultat.juste && ERREURS[resultat.type ?? ""] && <p>{ERREURS[resultat.type!]}</p>}
+      <div class="carte retour">
+        <Verdict juste={resultat.juste} {...(resultat.juste || resultat.reponse ? {} : { texte: "Voici la réponse" })} />
         <Fiche mot={mot} etude={def.etude} />
+        {!resultat.juste && <div class="encart">
+          {ERREURS[resultat.type ?? ""] && <p>{ERREURS[resultat.type!]}</p>}
+          <dl>
+            {resultat.reponse && <><dt>Ta réponse</dt><dd lang="ja">{resultat.reponse}</dd></>}
+            <Proches d={d} mot={mot} confondu={resultat.confondu} />
+          </dl>
+        </div>}
         <OutilsNotion base={base} notion={mot.id} surcharges={d.surcharges} />
-        {!resultat.juste && <Proches d={d} mot={mot} confondu={resultat.confondu} />}
-        {neutre ? <p class="succes" role="status">{neutre}</p>
-          : !resultat.juste && resultat.reponse && (def.facette === "evoquer" && resultat.type === "confusion"
-            ? <button class="lien" onClick={() => void annuler(true)}>Ce mot est aussi valide</button>
-            : <Contester fait={false} onClick={() => void annuler(false)} />)}
         {passif ? <p class="succes" role="status">Noté : on ne te demandera plus de dire ce mot.</p> : <LireSuffit {...p} onFait={() => setPassif(true)} />}
-        <Actions><Continuer onClick={() => p.surFin(neutre || passif ? "neutralisee" : "repondu", r.etat.current)} /></Actions>
+        <Actions>
+          <Continuer onClick={() => p.surFin(neutre || passif ? "neutralisee" : "repondu", r.etat.current)} />
+          {neutre ? <p class="succes" role="status">{neutre}</p>
+            : !resultat.juste && resultat.reponse && (def.facette === "evoquer" && resultat.type === "confusion"
+              ? <button class="lien" onClick={() => void annuler(true)}>Ce mot est aussi valide</button>
+              : <Contester fait={false} onClick={() => void annuler(false)} />)}
+        </Actions>
       </div>
     );
   }
