@@ -1,4 +1,6 @@
-/** Seule couche autorisée à connaître IndexedDB. Rempli au jalon 3. */
+/** Seule couche autorisée à connaître IndexedDB. */
 import type { Horloge } from "@japonais/domaine";
 export type { Horloge };
-export const couchePrete = true as const;
+export * from "./idb";
+export * from "./schema-bd";
+export * from "./base";
