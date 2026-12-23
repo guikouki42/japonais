@@ -19,3 +19,6 @@ export * from "./preuves";
 export * from "./synonymes";
 export * from "./indicateurs";
 export * from "./seance";
+export * from "./kana";
+export * from "./correction";
+export * from "./exercices";

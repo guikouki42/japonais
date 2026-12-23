@@ -181,6 +181,26 @@ declare module "./base" { interface Base { tousLesStatsOk(): Promise<Map<string,
 Base.prototype.tousLesStatsOk = function (this: Base) { return this.tousLesEtats(); };
 
 describe("T-MIG : migrations", () => {
+  it("états calculés par une ancienne version de l'application : reconstruits une fois à l'ouverture", async () => {
+    const f = new IDBFactory();
+    const b = await Base.ouvrir({ factory: f, horloge: horloge(), aleatoire: alea });
+    await b.enregistrer(tentative(C1));
+    const attendu = await b.empreinteEtats();
+    b.fermer();
+    const brut = await ouvrirBrut("japonais", f, undefined, []);
+    await new Promise<void>((ok) => {
+      const tx = brut.transaction(["etat_cartes", "meta"], "readwrite");
+      const st = tx.objectStore("etat_cartes");
+      const g = st.get(C1);
+      g.onsuccess = () => { delete g.result.etat.preuves_trou; st.put(g.result); };
+      tx.objectStore("meta").delete("version_etats");
+      tx.oncomplete = () => ok();
+    });
+    brut.close();
+    const b2 = await Base.ouvrir({ factory: f, horloge: horloge(), aleatoire: alea });
+    expect(await b2.empreinteEtats()).toBe(attendu);
+    expect((await b2.verifierIntegrite()).ok).toBe(true);
+  });
   const v2: Migration = { vers: 2, appliquer: (db, tx) => { db.createObjectStore("extra", { keyPath: "k" }); tx.objectStore("surcharges").createIndex("par_notes", "notes"); } };
   it("T-MIG-01 : une base peuplée migre sans perte", async () => {
     const f = new IDBFactory();
@@ -215,7 +235,7 @@ function paquetMini(id: string, version: string, dependances: { paquet: string; 
     notions: idsNotions.map((nid, i) => ({
       id: nid, rev: 1, tags: ["t"], type: "mot", provenance: { statut: "brouillon", origine: "ia" },
       ...(liste ? { liste: { id: liste, rang: i } } : {}),
-      graphies: [{ id: "g1", texte: "あ", kanji: false }], lectures: [{ id: "r1", kana: "あ" }],
+      graphies: [{ id: "g1", texte: nid, kanji: false }], lectures: [{ id: "r1", kana: "あ" }],
       sens: [{ id: "s1", gloses: { fr: ["voir"] }, categories: [] }], etudes: [{ id: "e1", facettes: ["comprendre"] }],
     })),
   };

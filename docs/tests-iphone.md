@@ -24,6 +24,12 @@ Vérifier que s'affichent : version, mode installé, stockage persistant, quota,
 5. Réglages → Préparer une sauvegarde → Enregistrer → « Enregistrer dans Fichiers » : le fichier existe.
 6. Restaurer ce fichier : « 0 ajouté, N déjà présents ».
 
+## Jalon 5 : exercices
+1. Séance « Étude » : découverte, QCM, phrase à trou. Les boutons sont faciles à toucher, rien n'est caché par la barre du bas.
+2. Exercice de saisie (à partir du 2e jour) : le clavier n'agrandit pas la page (T-DEV-05), aucune suggestion japonaise gênante (T-KANA-02), « Vérifier » reste visible.
+3. « OK » du clavier valide la réponse.
+4. Séance « Trajet » : aucun clavier.
+
 ## À venir
 T-DEV-02 (stockage après plusieurs jours) et T-DEV-04 à T-DEV-06 : jalons 5 à 7.
 

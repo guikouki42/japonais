@@ -4,6 +4,10 @@
 import type { Evenement, EvenementSurcharge, Lexeme } from "@japonais/schemas";
 import { decouperGloses, normaliserTexte } from "./texte";
 import { ordonner } from "./evenements";
+import { katakanaVersHiragana } from "./kana";
+
+/** Un même mot présent dans deux paquets (食べる/たべる) garde deux identifiants mais n'est pas un synonyme. */
+export const cleMot = (m: Lexeme): string => `${m.graphies[0]?.texte}|${cleLecture(m.lectures[0]?.kana ?? "")}`;
 
 /** Index : glose normalisée → notions qui la portent (reconstruit à l'installation/suppression d'un paquet). */
 export function indexerAmbiguite(lexemes: readonly Lexeme[], langue: "fr" | "en" = "fr"): Map<string, Set<string>> {
@@ -21,6 +25,9 @@ export function indexerAmbiguite(lexemes: readonly Lexeme[], langue: "fr" | "en"
       }
     }
   }
+  // Une glose partagée seulement par des exemplaires du même mot n'est pas ambiguë.
+  const parId = new Map(lexemes.map((l) => [l.id, cleMot(l)]));
+  for (const [cle, ids] of index) if (ids.size > 1 && new Set([...ids].map((id) => parId.get(id))).size === 1) index.set(cle, new Set([...ids].slice(0, 1)));
   return index;
 }
 
@@ -42,7 +49,7 @@ export type Verdict = "correct" | "synonyme_valide" | "incorrect";
 
 /** Clé de comparaison d'une lecture : hiragana et katakana équivalents (jamais kanji et kana, §6.8). */
 export function cleLecture(s: string): string {
-  return normaliserTexte(s).replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  return katakanaVersHiragana(normaliserTexte(s)).replace(/\s/g, "");
 }
 
 /** Autres mots installés qui partagent une glose avec `lx` (candidats « synonyme valide »). */

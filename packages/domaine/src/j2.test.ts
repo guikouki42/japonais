@@ -263,7 +263,7 @@ describe("T-EVI : niveaux de preuve", () => {
 describe("T-SYN : synonymes, ambiguïté, surcharges", () => {
   const lx = (id: string, fr: string, desambig = false): Lexeme => ({
     id, rev: 1, tags: [], type: "mot",
-    graphies: [{ id: "g1", texte: "x", kanji: false }], lectures: [{ id: "r1", kana: "x" }],
+    graphies: [{ id: "g1", texte: id, kanji: false }], lectures: [{ id: "r1", kana: id }],
     sens: [{ id: "s1", gloses: { fr: fr.split(", ") }, categories: [] }],
     etudes: [{ id: "e1", facettes: ["evoquer"], ...(desambig ? { desambiguisation: { fr: "indice" } } : {}) }],
     provenance: { statut: "brouillon", origine: "ia" },

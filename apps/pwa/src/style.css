@@ -38,14 +38,13 @@ nav button { flex: 1; border: 0; border-radius: 0; background: none; min-height:
 nav button[aria-current] { color: var(--bleu); font-weight: 700; box-shadow: inset 0 3px var(--bleu); }
 
 .ja, .lecture, [lang="ja"] { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
-.carte { display: flex; flex-direction: column; text-align: center; min-height: calc(100dvh - 9rem); }
+.carte { text-align: center; padding-bottom: 3rem; }
 .barre { display: flex; justify-content: space-between; align-items: center; }
 .question { color: var(--discret); margin: 1.5rem 0 .3rem; }
 .recto { font-size: 1.9rem; margin: .4rem 0; overflow-wrap: anywhere; }
 .recto.ja { font-size: 2.9rem; line-height: 1.25; }
 .lecture { font-size: 1.5rem; margin: .3rem 0; }
 .sens { font-size: 1.35rem; margin: .4rem 0; }
-.verso { border-top: 1px solid var(--trait); margin-top: 1rem; padding-top: .8rem; }
 .badge { display: inline-block; font-size: .85rem; color: var(--ambre); border: 1px solid currentColor; border-radius: 99px; padding: .1rem .7rem; margin: .3rem 0; }
 .actions { position: fixed; inset: auto 0 0; padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); background: var(--fond); max-width: 36rem; margin: 0 auto; }
 .actions .lien { width: 100%; }
@@ -53,3 +52,28 @@ nav button[aria-current] { color: var(--bleu); font-weight: 700; box-shadow: ins
 .notes button { padding: .5rem .1rem; font-size: 15px; }
 .notes small { display: block; color: var(--discret); }
 .a_revoir { border-color: var(--rouge); } .difficile { border-color: var(--ambre); } .bien, .facile { border-color: var(--vert); }
+
+.ecouter { display: flex; flex-wrap: wrap; gap: .3rem .7rem; align-items: center; justify-content: center; margin: .7rem 0; }
+.ecouter p { width: 100%; margin: 0; }
+.options { display: grid; gap: .55rem; margin: 1.2rem 0 .8rem; }
+.options button { min-height: 52px; font-size: 1.05rem; overflow-wrap: anywhere; }
+.options button:disabled { color: var(--texte); opacity: 1; }
+.options small, .modes small { display: block; font-size: .8rem; color: var(--discret); }
+.options .juste { border: 2px solid var(--vert); }
+.options .faux { border: 2px solid var(--rouge); }
+.phrase { font-size: 1.55rem; line-height: 1.6; margin: .6rem 0; }
+.trou { border-bottom: 2px solid var(--bleu); padding: 0 .2rem; color: var(--bleu); }
+.motif { font-size: 1.5rem; margin: .4rem 0; }
+.explication { text-align: left; }
+.exemple { border-top: 1px solid var(--trait); margin-top: 1rem; padding-top: .6rem; }
+.exemple p { margin: .2rem 0; } .exemple p:first-child { font-size: 1.15rem; }
+.proches { text-align: left; margin: .8rem 0; } .proches p { margin: 0; } .proches ul { margin: .3rem 0; padding-left: 1.2rem; }
+.puces { margin: .8rem 0; } .puces > button { margin: .15rem; padding: .4rem .8rem; border-radius: 99px; }
+.apercu { font-size: 1.9rem; min-height: 2.6rem; margin: .8rem 0 .3rem; }
+.saisie label { text-align: left; display: block; }
+.saisie input { width: 100%; min-height: 50px; font-size: 1.15rem; padding: .5rem .8rem; margin: .3rem 0 .7rem; border: 1px solid var(--discret); border-radius: 10px; background: var(--surface); color: var(--texte); }
+.modes { border: 0; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.modes legend { padding: 0; margin-bottom: .3rem; }
+.modes [aria-pressed="true"] { border: 2px solid var(--bleu); font-weight: 600; }
+.case { display: flex; gap: .7rem; align-items: flex-start; margin: 1.3rem 0; min-height: 44px; }
+.case input { width: 22px; height: 22px; flex: none; margin: 0; } .case small { display: block; }

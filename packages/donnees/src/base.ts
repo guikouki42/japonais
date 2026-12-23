@@ -4,10 +4,10 @@
  */
 import {
   appliquerDeclarationConnu, appliquerTentative, comparerOrdonnes, construireEtats, empreinteEtats, etatInitialCarte, genererUlid,
-  indexerAmbiguite, ordonner, planificateurSimple, planifierInstallation, plierCarte, resoudreCarte,
+  indexerAmbiguite, ordonner, planificateurSimple, planifierInstallation, plierCarte, resoudreCarte, VERSION_ETATS,
   type EtatCarte, type EvenementOrdonne, type Planificateur,
 } from "@japonais/domaine";
-import { validerEvenement, validerStructure, type Evenement, type Lexeme, type Notion, type Paquet, type Parcours } from "@japonais/schemas";
+import { validerEvenement, validerStructure, type Evenement, type Lexeme, type Notion, type Paquet, type Parcours, type Relation } from "@japonais/schemas";
 import { canonique, ErreurBase, MAGASINS, req, sha256, transaction, type Magasin } from "./idb";
 import { MIGRATIONS, NOM_BASE, VERSION_BASE, type Migration } from "./schema-bd";
 
@@ -85,6 +85,7 @@ export class Base {
     db.onversionchange = () => db.close(); // laisse une version plus récente migrer
     const base = new Base(db, { ...opt, horloge: opt.horloge }, "");
     await base.initialiser();
+    await base.actualiserEtats();
     return base;
   }
 
@@ -106,6 +107,19 @@ export class Base {
       }
       if (!(await req(meta.get("seq")))) meta.put({ cle: "seq", valeur: 0 });
       await this.chargerRedirections(tx);
+    });
+  }
+
+  /** Changement de calcul des états (nouvelle version de l'application ou du planificateur) : une seule reconstruction, puis plus rien. */
+  private async actualiserEtats(): Promise<void> {
+    const attendue = `${VERSION_ETATS}/${this.planificateur.nom}@${this.planificateur.version}`;
+    await transaction(this.db, ["evenements", "etat_cartes", "meta", "surcharges", "redirections", "notions", "ambiguite"], "readwrite", async (tx) => {
+      const meta = tx.objectStore("meta");
+      const v = (await req(meta.get("version_etats"))) as { valeur: string } | undefined;
+      if (v?.valeur === attendue) return;
+      await this.recalculerAmbiguite(tx);
+      await this.reconstruireDansTransaction(tx);
+      meta.put({ cle: "version_etats", valeur: attendue });
     });
   }
 
@@ -444,6 +458,10 @@ export class Base {
 
   async toutesLesNotions(): Promise<(Notion & { paquet: string })[]> {
     return transaction(this.db, ["notions"], "readonly", async (tx) => (await req(tx.objectStore("notions").getAll())) as (Notion & { paquet: string })[]);
+  }
+
+  async toutesLesRelations(): Promise<Relation[]> {
+    return transaction(this.db, ["relations"], "readonly", async (tx) => (await req(tx.objectStore("relations").getAll())) as Relation[]);
   }
 
   async tousLesParcours(): Promise<(Parcours & { paquet: string })[]> {

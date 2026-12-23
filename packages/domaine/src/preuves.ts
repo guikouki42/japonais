@@ -12,7 +12,8 @@ export function etiquetteCarte(e: EtatCarte | undefined): EtiquetteCarte {
     e.reussites.objectif + e.reussites.auto >= s.reussites &&
     e.jours_reussite.length >= s.jours_distincts &&
     e.intervalle_j >= s.intervalle_j &&
-    e.preuves.objectif >= MINIMUM_PREUVES_OBJECTIVES; // l'auto-évaluation seule ne donne jamais « consolidé »
+    e.preuves.objectif >= MINIMUM_PREUVES_OBJECTIVES &&
+    e.preuves.objectif > e.preuves_trou; // l'auto-évaluation seule ne donne jamais « consolidé »
   return assez ? "consolide_estimation" : "en_consolidation";
 }
 

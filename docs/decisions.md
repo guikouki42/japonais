@@ -46,3 +46,13 @@ Recommandation : garder le planificateur simple en V1 ; comparer sur le **journa
 - Dates : horloge très en avance puis corrigée = nouvelle suite d'événements ; à l'import, les événements datés de plus de 24 h dans le futur sont écartés et comptés.
 - CSP limitée aux fichiers du site (zod en mode `jitless`, donc sans `unsafe-eval`). Import limité à 20 Mo par fichier.
 - `overrides` npm : versions corrigées de `glob` et `node-html-parser`, outils de construction seulement. À retirer quand les paquets parents seront à jour.
+
+## Jalon 5 — séances et exercices (2026-12-23)
+
+- **Rōmaji → kana : code maison** (`kana.ts`, sans dépendance), 128 cas de référence et comparaison ponctuelle avec WanaKana 5.3.1 sur 1060 lectures. Le champ garde le rōmaji et l'aperçu est recalculé à chaque frappe : pas de conversion dans le champ, donc pas de curseur qui saute sur iOS.
+- `comprendre` montre la lecture dès la question (§3.2) ; le jalon 4 la cachait à tort derrière un « indice ». Lire les kanji = facette `decoder`, réglage « S'entraîner aussi à lire les kanji » (inactif par défaut).
+- Grammaire : quota séparé de 2 points par jour [Provisoire], un seul exercice (phrase à trou).
+- Toute correction automatique peut être contestée ; une réponse contestée n'a aucun effet sur les révisions.
+- Un trou visant une notion de grammaire crédite `reconnaitre_forme`, même si le trou est de type « mot » (13 phrases du paquet privé). Aucun paquet actuel ne contient de trou visant un mot : `qcm_trou` est prêt mais inutilisé.
+- Un même mot présent dans deux paquets n'est ni un synonyme ni une deuxième nouveauté.
+- `VERSION_ETATS` : quand le calcul des états change, la base les reconstruit une seule fois à l'ouverture.

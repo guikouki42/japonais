@@ -23,11 +23,16 @@ export interface EtatCarte extends EtatPlanification {
   premiere_vue: number | null;
   /** Dernières latences de réponses réussies (au plus 20), pour la politique de note. */
   latences_ms: number[];
+  /** Preuves objectives venant d'un trou de vocabulaire : jamais suffisantes à elles seules (§13.4). */
+  preuves_trou: number;
   /** Tentatives neutres (synonyme valide, contestées) : exposition sans effet sur la planification. */
   neutres: number;
   declaree: boolean;
   dernier_evenement: string | null;
 }
+
+/** À augmenter dès que la forme ou le calcul de `EtatCarte` change : la base reconstruit alors tous les états à l'ouverture. */
+export const VERSION_ETATS = 2;
 
 export const NB_LATENCES_CONSERVEES = 20;
 export const MIN_ECHANTILLON_LATENCE = 5;
@@ -38,7 +43,7 @@ export function etatInitialCarte(carte: string, plan: Planificateur): EtatCarte 
   return {
     ...plan.etatInitial(), carte, preuves: { objectif: 0, auto: 0 }, reussites: { objectif: 0, auto: 0 },
     reussites_objectives_consecutives: 0, jours_reussite: [], premiere_reussite: null, premiere_vue: null, latences_ms: [],
-    neutres: 0, declaree: false, dernier_evenement: null,
+    preuves_trou: 0, neutres: 0, declaree: false, dernier_evenement: null,
   };
 }
 
@@ -76,6 +81,7 @@ export function appliquerTentative(
   return {
     ...etat, ...plani, ...suivi,
     preuves: { ...etat.preuves, [niveau]: etat.preuves[niveau] + 1 },
+    preuves_trou: etat.preuves_trou + (t.exercice === "qcm_trou" ? 1 : 0),
     reussites: { ...etat.reussites, [niveau]: etat.reussites[niveau] + (reussi ? 1 : 0) },
     reussites_objectives_consecutives: niveau === "objectif" ? (reussi ? etat.reussites_objectives_consecutives + 1 : 0) : (reussi ? etat.reussites_objectives_consecutives : 0),
     jours_reussite: reussi && !etat.jours_reussite.includes(jour) ? [...etat.jours_reussite, jour].sort((a, b) => a - b) : etat.jours_reussite,
