@@ -30,6 +30,11 @@ Vérifier que s'affichent : version, mode installé, stockage persistant, quota,
 3. « OK » du clavier valide la réponse.
 4. Séance « Trajet » : aucun clavier.
 
+## Jalon 6 : suivi
+1. Suivi : chercher « taberu », ouvrir la fiche, signaler un problème, enregistrer une note.
+2. Écrire un texte libre avec le clavier japonais : le texte est gardé après fermeture.
+3. Réglages → sauvegarde : annuler le partage ne doit pas faire disparaître le rappel.
+
 ## À venir
 T-DEV-02 (stockage après plusieurs jours) et T-DEV-04 à T-DEV-06 : jalons 5 à 7.
 

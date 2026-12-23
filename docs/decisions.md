@@ -56,3 +56,11 @@ Recommandation : garder le planificateur simple en V1 ; comparer sur le **journa
 - Un trou visant une notion de grammaire crédite `reconnaitre_forme`, même si le trou est de type « mot » (13 phrases du paquet privé). Aucun paquet actuel ne contient de trou visant un mot : `qcm_trou` est prêt mais inutilisé.
 - Un même mot présent dans deux paquets n'est ni un synonyme ni une deuxième nouveauté.
 - `VERSION_ETATS` : quand le calcul des états change, la base les reconstruit une seule fois à l'ouverture.
+
+## Jalon 6 — suivi (2026-12-23)
+
+- **Écart corrigé** : la performance récente ne compte plus que les réponses corrigées (§3.3) ; les auto-évaluations sont affichées à part.
+- `recall_predit` est maintenant enregistré à chaque révision (calibration, §8.3). Les réponses antérieures n'en ont pas, mais il se recalcule en rejouant le journal. La rétention estimée reste masquée.
+- Objectif « atteint (estimation) » : toutes les notions vues, nombre de réponses corrigées requis, et taux requis sur les 10 dernières [Provisoire].
+- Clôture d'un signalement et date de la dernière sauvegarde : événements `reglage`, sans nouveau type d'événement.
+- Sauvegarde annulée dans la feuille de partage = non comptée ; le rappel reste.

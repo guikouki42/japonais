@@ -7,7 +7,7 @@ import { decalageLocal, messageErreur, type PropsEcran } from "./outils";
 interface Element { def: CarteDef; presentee: boolean; passage: number }
 interface Bilan { justes: number; fausses: number; auto: number; ratees: Map<string, string> }
 
-export function EcranEtude({ base, surSeance, versPaquets }: PropsEcran & { surSeance: (enCours: boolean) => void; versPaquets: () => void }) {
+export function EcranEtude({ base, surSeance, versPaquets, versReglages }: PropsEcran & { surSeance: (enCours: boolean) => void; versPaquets: () => void; versReglages: () => void }) {
   const [d, setD] = useState<DonneesEtude | null>(null);
   const [erreur, setErreur] = useState("");
   const [file, setFile] = useState<Element[] | null>(null);
@@ -111,6 +111,7 @@ export function EcranEtude({ base, surSeance, versPaquets }: PropsEcran & { surS
           {bilan.ratees.size > 0 && <p>À retravailler : <span lang="ja">{[...bilan.ratees.values()].slice(0, 8).join("、")}</span></p>}
         </div>
       )}
+      {d.sauvegarder && <div class="bloc"><p>Pense à sauvegarder ta progression : elle n'existe que sur cet appareil.</p><button onClick={versReglages}>Sauvegarder</button></div>}
       <h2>{total ? (bilan ? "Continuer ?" : "Ta séance") : "Rien à faire pour l'instant"}</h2>
       {total
         ? <p>{d.file.a_revoir} à revoir · {d.file.nouvelles} nouvelle{d.file.nouvelles > 1 ? "s" : ""}</p>
@@ -136,6 +137,12 @@ export function EcranEtude({ base, surSeance, versPaquets }: PropsEcran & { surS
       <label class="champ">Nouvelles cartes de vocabulaire par jour
         <select value={String(d.nouvelles_par_jour)} onChange={(e) => regler("nouvelles_par_jour", Number(e.currentTarget.value))}>
           {[...new Set([0, 5, 10, 15, 20, 30, d.nouvelles_par_jour])].sort((a, b) => a - b).map((n) => <option key={n} value={String(n)}>{n}</option>)}
+        </select></label>
+      <label class="champ">N'introduire que les contenus
+        <select value={d.statut_minimal} onChange={(e) => regler("statut_minimal", e.currentTarget.value)}>
+          <option value="brouillon">Tous, brouillons compris</option>
+          <option value="a_verifier">À vérifier ou vérifiés</option>
+          <option value="verifie">Vérifiés seulement</option>
         </select></label>
       <label class="case"><input type="checkbox" checked={d.decoder_partout} onChange={(e) => regler("decoder_partout", e.currentTarget.checked)} /> <span>S'entraîner aussi à lire les kanji <small class="discret">Ajoute une carte par mot écrit en kanji, une fois le mot connu.</small></span></label>
     </section>

@@ -135,6 +135,13 @@ describe("T-IMP : export, import, union", () => {
     expect((await b.etatCarte(C1))!.derniere).toBeLessThan(T0 + 86_400_000);
     expect((await b.verifierIntegrite()).ok).toBe(true);
   });
+  it("réponses depuis une date : nombre et première, borne exclue", async () => {
+    const b = await nouvelle();
+    expect(await b.reponsesDepuis(0)).toEqual({ nombre: 0, premiere: null });
+    const e = [await b.enregistrer(tentative(C1)), await b.enregistrer(tentative(C1)), await b.enregistrer(tentative(C2))];
+    expect(await b.reponsesDepuis(0)).toEqual({ nombre: 3, premiere: e[0]!.ts });
+    expect(await b.reponsesDepuis(e[0]!.ts)).toEqual({ nombre: 2, premiere: e[1]!.ts });
+  });
   it("réglages : la dernière valeur l'emporte et suit la sauvegarde", async () => {
     const a = await nouvelle(), b = await nouvelle();
     await a.enregistrer({ type: "reglage", charge: { cle: "nouvelles_par_jour", valeur: 5 } });

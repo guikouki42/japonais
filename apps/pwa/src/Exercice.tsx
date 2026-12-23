@@ -6,7 +6,9 @@ import {
 } from "@japonais/domaine";
 import type { EvenementTentative, Exercice as TypeExercice, Grammaire, Lexeme, Note, Phrase } from "@japonais/schemas";
 import { CLE_ETUDIER, type DonneesEtude } from "./donnees-etude";
-import { audio, decalageLocal, dureeLisible, messageErreur, type PropsEcran } from "./outils";
+import { Badge, Ecouter, ecriture, Fiche } from "./commun";
+import { OutilsNotion } from "./OutilsNotion";
+import { decalageLocal, dureeLisible, messageErreur, type PropsEcran } from "./outils";
 
 export type Issue = "decouverte" | "repondu" | "neutralisee";
 export interface PropsExercice {
@@ -22,14 +24,6 @@ const NOTES: { note: Note; titre: string }[] = [
 const ERREURS: Record<string, string> = {
   orthographe: "Presque : un kana de différence. Vérifie les voyelles longues, le petit っ et les ゛.",
   confusion: "Tu as donné un autre mot.",
-};
-
-const ecriture = (m: Lexeme, etudeId = "e1") => {
-  const c = m.etudes.find((e) => e.id === etudeId)?.cible;
-  return {
-    graphie: (m.graphies.find((g) => g.id === c?.graphie) ?? m.graphies[0]!).texte,
-    lecture: (m.lectures.find((l) => l.id === c?.lecture) ?? m.lectures[0]!).kana,
-  };
 };
 
 export function Exercice(p: PropsExercice) {
@@ -81,48 +75,14 @@ function useReponse({ base, d, def, seance, surErreur }: PropsExercice) {
   const latence = () => Math.max(0, Math.round(performance.now() - debut.current));
   const tenter = async (t: Tentative, latence_ms = latence()): Promise<string | null> => {
     let id: string | null = null;
-    await executer(async () => { id = (await base.enregistrer({ type: "tentative", charge: { ...t, normalisee: t.normalisee ?? t.reponse, carte: def.carte, latence_ms, seance, mode: d.mode } }, decalageLocal())).id; });
+    const avant = d.etats.get(def.carte);
+    const recall_predit = avant ? base.planificateur.retrievabilite(avant, Date.now()) : null; // sert à la calibration (§8.3), jamais affiché
+    await executer(async () => { id = (await base.enregistrer({ type: "tentative", charge: { ...t, ...(recall_predit === null ? {} : { recall_predit }), normalisee: t.normalisee ?? t.reponse, carte: def.carte, latence_ms, seance, mode: d.mode } }, decalageLocal())).id; });
     return id;
   };
   const contester = (tentative_id: string, motif: "synonyme" | "autre", avant?: () => Promise<unknown>) =>
     executer(async () => { await avant?.(); await base.enregistrer({ type: "contestation", charge: { tentative_id, carte: def.carte, motif } }, decalageLocal()); });
   return { etat, executer, tenter, contester, latence };
-}
-
-function Ecouter({ texte }: { texte: string }) {
-  const [message, setMessage] = useState("");
-  const [, voixChangees] = useState(0);
-  useEffect(() => {
-    const s = globalThis.speechSynthesis;
-    if (!s?.addEventListener) return undefined;
-    const f = () => voixChangees((n) => n + 1);
-    s.addEventListener("voiceschanged", f);
-    return () => s.removeEventListener("voiceschanged", f);
-  }, []);
-  const e = audio.etat();
-  if (!e.disponible) return <p class="discret">{e.raison}</p>;
-  return (
-    <div class="ecouter">
-      <button type="button" onClick={() => { setMessage(""); audio.lire(texte, (m) => setMessage(`Lecture impossible (${m}).`)); }}>Écouter</button>
-      <span class="discret">voix synthétique, accent parfois inexact</span>
-      {message && <p role="status">{message}</p>}
-    </div>
-  );
-}
-
-const Badge = ({ statut }: { statut: string }) => (statut === "verifie" ? null : <p class="badge">Contenu non vérifié</p>);
-
-function Fiche({ mot, etude }: { mot: Lexeme; etude?: string }) {
-  const { graphie, lecture } = ecriture(mot, etude);
-  return (
-    <>
-      <p class="recto ja" lang="ja">{graphie}</p>
-      {lecture !== graphie && <p class="lecture" lang="ja">{lecture}</p>}
-      <p class="sens">{texteGloses(mot)}</p>
-      <Ecouter texte={lecture} />
-      <Badge statut={mot.provenance.statut} />
-    </>
-  );
 }
 
 function Proches({ d, mot, confondu }: { d: DonneesEtude; mot: Lexeme; confondu?: string | undefined }) {
@@ -131,7 +91,7 @@ function Proches({ d, mot, confondu }: { d: DonneesEtude; mot: Lexeme; confondu?
   return (
     <div class="proches">
       <p class="discret">À ne pas confondre avec</p>
-      <ul>{liste.map((m) => { const e = ecriture(m); return <li key={m.id}><span lang="ja">{e.graphie}{e.lecture !== e.graphie ? `（${e.lecture}）` : ""}</span> {texteGloses(m)}</li>; })}</ul>
+      <ul>{liste.map((m) => { const e = ecriture(m); return <li key={m.id}><span lang="ja">{e.graphie}{e.lecture !== e.graphie ? `（${e.lecture}）` : ""}</span> {texteGloses(m)} <Badge notion={m} court /></li>; })}</ul>
     </div>
   );
 }
@@ -159,7 +119,7 @@ function Decouverte(p: PropsExercice & { mot: Lexeme | undefined; grammaire: Gra
     <div class="carte">
       <p class="question">{mot ? "Nouveau mot" : "Nouveau point de grammaire"}</p>
       {mot && <Fiche mot={mot} etude={def.etude} />}
-      {grammaire && <><h2>{grammaire.titre.fr}</h2><p class="motif" lang="ja">{grammaire.motif}</p><p class="explication">{grammaire.explication.fr}</p><Badge statut={grammaire.provenance.statut} /></>}
+      {grammaire && <><h2>{grammaire.titre.fr}</h2><p class="motif" lang="ja">{grammaire.motif}</p><p class="explication">{grammaire.explication.fr}</p><Badge notion={grammaire} /></>}
       {exemple && <ExemplePhrase phrase={exemple} />}
       <Actions>
         <button class="principal" onClick={() => suivre("decouverte", () => base.enregistrer({ type: "exposition", charge: { notion: def.notion, contexte: "introduction", seance } }, decalageLocal()))}>J'ai lu</button>
@@ -201,6 +161,7 @@ function CarteAuto(p: PropsExercice & { mot: Lexeme }) {
   return (
     <div class="carte">
       {retournee ? <><p class="question">{QUESTIONS[def.facette]}</p><Fiche mot={mot} etude={def.etude} /></> : <Recto mot={mot} def={def} />}
+      {retournee && <OutilsNotion base={base} notion={mot.id} surcharges={d.surcharges} />}
       {retournee && autres.length > 0 && <p class="discret">Même traduction : <span lang="ja">{autres.slice(0, 4).map((m) => ecriture(m).graphie).join("、")}</span>. Si tu as pensé à l'un d'eux, ce n'est pas une faute de sens.</p>}
       <Actions>
         {!retournee
@@ -257,7 +218,8 @@ function QcmSens(p: PropsExercice & { mot: Lexeme; options: Option[] }) {
         <p class={faux ? "alerte" : "succes"} role="status">{faux ? "Ce n'est pas ça." : "Juste."}</p>
         <Ecouter texte={ecriture(mot, def.etude).lecture} />
         {faux && <Proches d={d} mot={mot} confondu={q.choisie.notion} />}
-        <Badge statut={mot.provenance.statut} />
+        <Badge notion={mot} />
+        <OutilsNotion base={p.base} notion={mot.id} surcharges={d.surcharges} />
         {faux && <Contester fait={q.neutre} onClick={() => void q.contester()} />}
         <Actions><Continuer onClick={q.continuer} /></Actions>
       </div>}
@@ -291,7 +253,8 @@ function QcmTrou(p: PropsExercice & { type: TypeExercice; trou: TrouPose; gramma
         <Ecouter texte={trou.phrase.ja} />
         {grammaire && <p class="explication">{grammaire.explication.fr}</p>}
         <Puces {...p} phrase={trou.phrase} />
-        <Badge statut={trou.phrase.provenance.statut} />
+        <Badge notion={trou.phrase} />
+        <OutilsNotion base={p.base} notion={trou.phrase.id} surcharges={p.d.surcharges} />
         {faux && <Contester fait={q.neutre} onClick={() => void q.contester()} />}
         <Actions><Continuer onClick={q.continuer} /></Actions>
       </div>}
@@ -312,7 +275,7 @@ function Puces({ d, phrase, base, surErreur }: PropsExercice & { phrase: Phrase 
   return (
     <div class="puces">
       {mots.map((x) => <button key={x.id} lang="ja" aria-expanded={x.id === ouvert} onClick={() => setOuvert(x.id === ouvert ? null : x.id)}>{ecriture(x).graphie}</button>)}
-      {m && <p><span lang="ja">{ecriture(m).lecture}</span> : {texteGloses(m)} {connu ? <span class="discret">(déjà dans tes révisions ou prévu)</span> : <button class="lien" onClick={() => etudier(m.id)}>Étudier ce mot</button>}</p>}
+      {m && <p><span lang="ja">{ecriture(m).lecture}</span> : {texteGloses(m)} <Badge notion={m} court /> {connu ? <span class="discret">(déjà dans tes révisions ou prévu)</span> : <button class="lien" onClick={() => etudier(m.id)}>Étudier ce mot</button>}</p>}
     </div>
   );
 }
@@ -367,6 +330,7 @@ function Saisie(p: PropsExercice & { mot: Lexeme }) {
         {!resultat.juste && resultat.reponse && <p>Ta réponse : <span lang="ja">{resultat.reponse}</span></p>}
         {!resultat.juste && ERREURS[resultat.type ?? ""] && <p>{ERREURS[resultat.type!]}</p>}
         <Fiche mot={mot} etude={def.etude} />
+        <OutilsNotion base={base} notion={mot.id} surcharges={d.surcharges} />
         {!resultat.juste && <Proches d={d} mot={mot} confondu={resultat.confondu} />}
         {neutre ? <p class="succes" role="status">{neutre}</p>
           : !resultat.juste && resultat.reponse && (def.facette === "evoquer" && resultat.type === "confusion"

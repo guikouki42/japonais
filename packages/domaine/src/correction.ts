@@ -68,13 +68,24 @@ export function motsProches(mot: Lexeme, tous: Iterable<Lexeme>, relations: read
   return notes.sort((a, b) => b.score - a.score || (a.m.id < b.m.id ? -1 : 1)).slice(0, 3).map((n) => n.m);
 }
 
-/** « Ce mot est aussi valide » : la nouvelle surcharge remplace l'ancienne, elle doit donc en reprendre tout le contenu. */
-export function ajouterLecture(notion: string, ancienne: Partial<{ notes: string; acceptees_extra: SurchargeEffective["acceptees_extra"]; cartes_suspendues: Iterable<string> }> | undefined, etude: string, lecture: string) {
-  const extra = ancienne?.acceptees_extra ?? {};
+export type SurchargeStockee = Partial<{ notes: string; acceptees_extra: SurchargeEffective["acceptees_extra"]; cartes_suspendues: Iterable<string> }>;
+
+/** Nouvelle surcharge d'une notion : elle REMPLACE l'ancienne au rejeu, donc elle en reprend tout ce qui ne change pas. */
+export function modifierSurcharge(notion: string, ancienne: SurchargeStockee | undefined, c: { notes?: string; suspendre?: string; reprendre?: string }) {
+  const suspendues = new Set(ancienne?.cartes_suspendues ?? []);
+  if (c.suspendre) suspendues.add(c.suspendre);
+  if (c.reprendre) suspendues.delete(c.reprendre);
+  const notes = (c.notes ?? ancienne?.notes ?? "").trim();
   return {
     notion,
-    ...(ancienne?.notes !== undefined ? { notes: ancienne.notes } : {}),
-    ...(ancienne?.cartes_suspendues ? { cartes_suspendues: [...ancienne.cartes_suspendues] } : {}),
-    acceptees_extra: { ...extra, [etude]: { lectures: [...new Set([...(extra[etude]?.lectures ?? []), lecture])] } },
+    ...(notes ? { notes } : {}),
+    ...(suspendues.size ? { cartes_suspendues: [...suspendues] } : {}),
+    ...(ancienne?.acceptees_extra && Object.keys(ancienne.acceptees_extra).length ? { acceptees_extra: ancienne.acceptees_extra } : {}),
   };
+}
+
+/** « Ce mot est aussi valide » : accepte une lecture de plus, pour cette étude seulement. */
+export function ajouterLecture(notion: string, ancienne: SurchargeStockee | undefined, etude: string, lecture: string) {
+  const extra = ancienne?.acceptees_extra ?? {};
+  return { ...modifierSurcharge(notion, ancienne, {}), acceptees_extra: { ...extra, [etude]: { lectures: [...new Set([...(extra[etude]?.lectures ?? []), lecture])] } } };
 }

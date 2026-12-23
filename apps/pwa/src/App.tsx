@@ -4,12 +4,13 @@ import { Base, exporterBrut, NOM_BASE } from "@japonais/donnees";
 import { EcranDiagnostic } from "./EcranDiagnostic";
 import { EcranEtude } from "./EcranEtude";
 import { EcranPaquets } from "./EcranPaquets";
+import { EcranSuivi } from "./EcranSuivi";
 import { EcranReglages } from "./EcranReglages";
 import { ajouterErreur } from "./journal-erreurs";
 import { fichierJson, messageErreur, partagerOuTelecharger } from "./outils";
 
-type Onglet = "etude" | "paquets" | "reglages";
-const ONGLETS: { id: Onglet; titre: string }[] = [{ id: "etude", titre: "Étudier" }, { id: "paquets", titre: "Paquets" }, { id: "reglages", titre: "Réglages" }];
+type Onglet = "etude" | "suivi" | "paquets" | "reglages";
+const ONGLETS: { id: Onglet; titre: string }[] = [{ id: "etude", titre: "Étudier" }, { id: "suivi", titre: "Suivi" }, { id: "paquets", titre: "Paquets" }, { id: "reglages", titre: "Réglages" }];
 
 export function App() {
   const [base, setBase] = useState<Base | null>(null);
@@ -36,7 +37,8 @@ export function App() {
         {erreur
           ? <BaseIllisible message={erreur} />
           : !base ? <p>Ouverture…</p>
-          : onglet === "etude" ? <EcranEtude base={base} surSeance={setEnSeance} versPaquets={() => setOnglet("paquets")} />
+          : onglet === "etude" ? <EcranEtude base={base} surSeance={setEnSeance} versPaquets={() => setOnglet("paquets")} versReglages={() => setOnglet("reglages")} />
+          : onglet === "suivi" ? <EcranSuivi base={base} />
           : onglet === "paquets" ? <EcranPaquets base={base} />
           : <EcranReglages base={base} />}
       </main>
@@ -60,7 +62,7 @@ function BaseIllisible({ message }: { message: string }) {
       <button onClick={() => location.reload()}>Réessayer</button>{" "}
       {!f
         ? <button onClick={() => void exporterBrut(NOM_BASE).then((x) => { setF(fichierJson(x, "japonais-copie-brute")); setM("Copie prête."); }, (e) => setM(messageErreur(e)))}>Préparer une copie brute</button>
-        : <button onClick={() => void partagerOuTelecharger(f).then(setM)}>Enregistrer la copie</button>}
+        : <button onClick={() => void partagerOuTelecharger(f).then((r) => setM(r.message))}>Enregistrer la copie</button>}
       {m && <p role="status">{m}</p>}
       <EcranDiagnostic />
     </section>

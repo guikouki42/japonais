@@ -229,6 +229,17 @@ export class Base {
     });
   }
 
+  /** Réponses données depuis un instant : pour le rappel de sauvegarde, sans charger tout le journal. */
+  async reponsesDepuis(ts: number): Promise<{ nombre: number; premiere: number | null }> {
+    return transaction(this.db, ["evenements"], "readonly", async (tx) => {
+      const index = tx.objectStore("evenements").index("type_ts");
+      const plage = IDBKeyRange.bound(["tentative", ts], ["tentative", Infinity], true);
+      const nombre = await req(index.count(plage));
+      const [e] = (await req(index.getAll(plage, 1))) as EnregistrementEvenement[];
+      return { nombre, premiere: e?.evt.ts ?? null };
+    });
+  }
+
   // ------------------------------------------------------- reconstruction complète ----------------------------------
 
   /** Action explicite (import, changement d'algorithme, contrôle d'intégrité) : jamais au démarrage. */

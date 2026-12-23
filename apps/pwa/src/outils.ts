@@ -24,6 +24,8 @@ export async function lireJson(f: File): Promise<unknown> {
   try { return JSON.parse(await f.text()) as unknown; } catch { throw new Error(`« ${f.name} » n'est pas un fichier JSON lisible. Rien n'a été importé.`); }
 }
 
+export const CLE_SAUVEGARDE = "derniere_sauvegarde";
+
 export interface PropsEcran { base: Base }
 
 export function enregistrerFichier(f: File): void {
@@ -39,15 +41,15 @@ export const fichierJson = (contenu: unknown, prefixe: string): File =>
   new File([JSON.stringify(contenu)], `${prefixe}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`, { type: "application/json" });
 
 /** Feuille de partage si possible, sinon téléchargement. À appeler directement depuis un tap. */
-export async function partagerOuTelecharger(f: File): Promise<string> {
+export async function partagerOuTelecharger(f: File): Promise<{ ok: boolean; message: string }> {
   if (navigator.canShare?.({ files: [f] })) {
     try {
       await navigator.share({ files: [f] });
-      return "Fichier transmis. Vérifie qu'il est bien dans Fichiers.";
+      return { ok: true, message: "Fichier transmis. Vérifie qu'il est bien dans Fichiers." };
     } catch (e) {
-      if ((e as Error).name === "AbortError") return "Partage annulé : rien n'a été enregistré.";
+      if ((e as Error).name === "AbortError") return { ok: false, message: "Partage annulé : rien n'a été enregistré." };
     }
   }
   enregistrerFichier(f);
-  return "Téléchargement lancé.";
+  return { ok: true, message: "Téléchargement lancé." };
 }

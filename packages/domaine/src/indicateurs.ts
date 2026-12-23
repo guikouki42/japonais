@@ -1,5 +1,5 @@
 /** Trois indicateurs séparés, par facette, jamais fusionnés (v1 §8.1). */
-import type { Evenement } from "@japonais/schemas";
+import type { Evenement, EvenementTentative } from "@japonais/schemas";
 import { decomposerIdCarte, type Facette } from "@japonais/schemas";
 import type { EtatCarte } from "./etat-carte";
 import { etiquetteCarte, compositionPreuves, type EtiquetteCarte } from "./preuves";
@@ -16,7 +16,11 @@ export interface Progression {
 export interface Performance {
   /** `null` sous le seuil d'échantillon : on affiche « insuffisant » plutôt qu'un pourcentage trompeur. */
   taux: number | null;
+  /** Réponses corrigées par l'application : les seules qui fondent le taux (§3.3). */
   n: number;
+  /** Auto-évaluations de la même période, affichées à part. */
+  n_auto: number;
+  latence_mediane_ms: number | null;
   insuffisant: boolean;
 }
 
@@ -35,7 +39,7 @@ export function progressionParFacette(etats: Iterable<EtatCarte>): Map<Facette, 
   const comptes = new Map<Facette, { o: number; a: number }>();
   for (const e of etats) {
     const f = facetteDe(e.carte);
-    const p = sortie.get(f) ?? { total: 0, par_etiquette: { nouveau: 0, en_apprentissage: 0, en_consolidation: 0, consolide_estimation: 0 }, composition: "" };
+    const p = sortie.get(f) ?? { total: 0, par_etiquette: { nouveau: 0, declare_connu: 0, en_apprentissage: 0, en_consolidation: 0, consolide_estimation: 0 }, composition: "" };
     p.total += 1;
     p.par_etiquette[etiquetteCarte(e)] += 1;
     sortie.set(f, p);
@@ -47,21 +51,23 @@ export function progressionParFacette(etats: Iterable<EtatCarte>): Map<Facette, 
   return sortie;
 }
 
-/** Performance récente : tentatives non neutres de la facette dans la fenêtre glissante. Les contestées sont exclues. */
-export function performanceRecente(evenements: readonly Evenement[], facette: Facette, maintenant: number, fenetreJ = FENETRE_PERFORMANCE_J): Performance {
+/** Tentatives qui comptent (ni neutres ni contestées), dans l'ordre canonique. */
+export function tentativesValables(evenements: readonly Evenement[]): { evt: EvenementTentative; ts: number }[] {
   const contestees = new Set<string>();
   for (const e of evenements) if (e.type === "contestation") contestees.add(e.charge.tentative_id);
-  let n = 0, ok = 0;
+  return ordonner(evenements).flatMap((o) => (o.evt.type === "tentative" && o.evt.charge.correct !== null && !contestees.has(o.evt.id) ? [{ evt: o.evt, ts: o.ts_effectif }] : []));
+}
+
+/** Performance récente : réponses corrigées de la facette dans la fenêtre glissante. */
+export function performanceRecente(evenements: readonly Evenement[], facette: Facette, maintenant: number, fenetreJ = FENETRE_PERFORMANCE_J): Performance {
   const debut = maintenant - fenetreJ * JOUR;
-  for (const o of ordonner(evenements)) {
-    const e = o.evt;
-    if (e.type !== "tentative" || e.charge.correct === null || contestees.has(e.id) || o.ts_effectif < debut || o.ts_effectif > maintenant) continue;
-    if (facetteDe(e.charge.carte) !== facette) continue;
-    n += 1;
-    if (e.charge.correct) ok += 1;
-  }
+  const t = tentativesValables(evenements).filter((x) => x.ts >= debut && x.ts <= maintenant && facetteDe(x.evt.charge.carte) === facette).map((x) => x.evt.charge);
+  const corrigees = t.filter((x) => x.evaluation === "objectif");
+  const justes = corrigees.filter((x) => x.correct);
+  const latences = justes.map((x) => x.latence_ms).sort((a, b) => a - b);
+  const n = corrigees.length;
   const insuffisant = n < MIN_REPONSES_PERFORMANCE;
-  return { taux: insuffisant ? null : ok / n, n, insuffisant };
+  return { taux: insuffisant ? null : justes.length / n, n, n_auto: t.length - n, latence_mediane_ms: insuffisant ? null : (latences[Math.floor(latences.length / 2)] ?? null), insuffisant };
 }
 
 export function indicateurs(evenements: readonly Evenement[], etats: ReadonlyMap<string, EtatCarte>, maintenant: number): IndicateursFacette[] {

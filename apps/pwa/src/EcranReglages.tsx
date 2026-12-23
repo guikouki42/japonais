@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import { EcranDiagnostic } from "./EcranDiagnostic";
-import { fichierJson, lireJson, messageErreur, partagerOuTelecharger, type PropsEcran } from "./outils";
+import { CLE_SAUVEGARDE, decalageLocal, fichierJson, lireJson, messageErreur, partagerOuTelecharger, type PropsEcran } from "./outils";
 
 export function EcranReglages({ base }: PropsEcran) {
   const [fichier, setFichier] = useState<{ f: File; nombre: number } | null>(null);
@@ -19,7 +19,13 @@ export function EcranReglages({ base }: PropsEcran) {
         {/* Deux taps : iOS n'ouvre la feuille de partage que si le fichier est déjà prêt au moment du tap. */}
         {!fichier
           ? <button class="principal" onClick={() => void tenter(async () => { const x = await base.exporter(); setFichier({ f: fichierJson(x, "japonais-sauvegarde"), nombre: x.nombre }); return `Sauvegarde prête (${x.nombre} événements). Il reste à l'enregistrer.`; })}>Préparer une sauvegarde</button>
-          : <button class="principal" onClick={() => { const { f } = fichier; void tenter(async () => { const m = await partagerOuTelecharger(f); setFichier(null); return m; }); }}>Enregistrer la sauvegarde</button>}
+          : <button class="principal" onClick={() => { const { f } = fichier; void tenter(async () => { 
+              const r = await partagerOuTelecharger(f);
+              if (!r.ok) return r.message; // le fichier reste prêt : on peut réessayer
+              await base.enregistrer({ type: "reglage", charge: { cle: CLE_SAUVEGARDE, valeur: Date.now() } }, decalageLocal());
+              setFichier(null);
+              return r.message;
+            }); }}>Enregistrer la sauvegarde</button>}
         <label class="bouton">
           Restaurer une sauvegarde
           <input type="file" accept=".json,application/json" onChange={(e) => {

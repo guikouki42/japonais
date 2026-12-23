@@ -22,3 +22,4 @@ export * from "./seance";
 export * from "./kana";
 export * from "./correction";
 export * from "./exercices";
+export * from "./suivi";

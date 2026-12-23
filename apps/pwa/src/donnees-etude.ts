@@ -1,11 +1,11 @@
 /** Tout ce qu'une séance doit lire dans la base, chargé une fois (les règles sont dans `@japonais/domaine`). */
 import type { Base } from "@japonais/donnees";
 import {
-  composerFile, estLexeme, indexerTrous, motsDeMemeGlose, NOUVELLES_PAR_JOUR, sourcesDeNouveautes, TAILLES,
+  composerFile, estLexeme, indexerTrous, motsDeMemeGlose, NOUVELLES_PAR_JOUR, sauvegardeConseillee, sourcesDeNouveautes, statutSuffisant, TAILLES,
   type EtatCarte, type FileSeance, type ModeSeance, type Source, type SurchargeEffective,
 } from "@japonais/domaine";
-import type { Grammaire, Lexeme, Phrase, Relation } from "@japonais/schemas";
-import { decalageLocal } from "./outils";
+import type { Grammaire, Lexeme, Phrase, Relation, Statut, Unite } from "@japonais/schemas";
+import { CLE_SAUVEGARDE, decalageLocal } from "./outils";
 
 export type Surcharge = Partial<Omit<SurchargeEffective, "cartes_suspendues">> & { cartes_suspendues?: string[] };
 
@@ -27,6 +27,10 @@ export interface DonneesEtude {
   a_etudier: Set<string>;
   proches: (a: string, b: string) => boolean;
   file: FileSeance;
+  statut_minimal: Statut;
+  sauvegarder: boolean;
+  reglages: Map<string, unknown>;
+  unites: Unite[];
 }
 
 export const CLE_ETUDIER = "a_etudier:";
@@ -63,10 +67,16 @@ export async function chargerEtude(base: Base): Promise<DonneesEtude> {
     if (!s) { const m = lexemes.get(a); s = new Set(m ? motsDeMemeGlose(m, ambigu) : []); memeGlose.set(a, s); }
     return s.has(b);
   };
+  const voulu = reglages.get("statut_minimal");
+  const statut_minimal: Statut = voulu === "verifie" || voulu === "a_verifier" ? voulu : "brouillon";
+  const permis = new Set(notions.filter((x) => statutSuffisant(x, statut_minimal)).map((x) => x.id));
+  const sauvegarde = Number(reglages.get(CLE_SAUVEGARDE) ?? 0);
+  const depuis = await base.reponsesDepuis(Number.isFinite(sauvegarde) ? sauvegarde : 0);
+  const sauvegarder = sauvegardeConseillee({ reponses_depuis: depuis.nombre, premiere_depuis: depuis.premiere, maintenant: Date.now() });
   const file = composerFile({
-    notions, source: [...a_etudier, ...(source?.notions ?? [])], source_grammaire: source_grammaire?.notions ?? [], etats, relations, avec_trou: trous, proches,
+    notions, source: [...a_etudier, ...(source?.notions ?? []).filter((x) => permis.has(x))], source_grammaire: (source_grammaire?.notions ?? []).filter((x) => permis.has(x)), etats, relations, avec_trou: trous, proches,
     suspendues: new Set([...surcharges.values()].flatMap((s) => s.cartes_suspendues ?? [])),
     decoder_partout, nouvelles_par_jour, taille: TAILLES[mode], maintenant: Date.now(), decalage_min: decalageLocal(),
   });
-  return { lexemes, grammaires, phrases, relations, trous, ambigu, etats, surcharges, sources, source, source_grammaire, mode, nouvelles_par_jour, decoder_partout, a_etudier, proches, file };
+  return { lexemes, grammaires, phrases, relations, trous, ambigu, etats, surcharges, sources, source, source_grammaire, mode, nouvelles_par_jour, decoder_partout, a_etudier, proches, file, statut_minimal, sauvegarder, reglages, unites: parcours.flatMap((p) => p.unites) };
 }

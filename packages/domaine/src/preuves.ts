@@ -2,10 +2,11 @@
 import type { EtatCarte } from "./etat-carte";
 import { MINIMUM_PREUVES_OBJECTIVES, SEUILS_CONSOLIDATION } from "./seuils";
 
-export type EtiquetteCarte = "nouveau" | "en_apprentissage" | "en_consolidation" | "consolide_estimation";
+export type EtiquetteCarte = "nouveau" | "declare_connu" | "en_apprentissage" | "en_consolidation" | "consolide_estimation";
 
 export function etiquetteCarte(e: EtatCarte | undefined): EtiquetteCarte {
-  if (!e || e.repetitions === 0) return "nouveau";
+  if (!e) return "nouveau";
+  if (e.repetitions === 0) return e.declaree ? "declare_connu" : "nouveau";
   if (e.statut === "apprentissage" || e.statut === "reapprentissage" || e.statut === "nouveau") return "en_apprentissage";
   const s = SEUILS_CONSOLIDATION;
   const assez =
