@@ -2,6 +2,7 @@
  * Journal d'événements (§3.4, avec les errata : `contestation`, `surcharge_notion`, sans `purge` en V1).
  * Un événement est immuable : on n'en modifie jamais un après son enregistrement.
  */
+import "./config-zod";
 import { z } from "zod";
 
 export const VERSION_EVENEMENT = 1 as const;

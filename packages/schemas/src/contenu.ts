@@ -3,6 +3,7 @@
  * Les types sont déduits des schémas : une seule source de vérité.
  * Schémas stricts : un champ inconnu (faute de frappe) est refusé à la validation.
  */
+import "./config-zod";
 import { z } from "zod";
 import { RE_ID_LOCAL, RE_ID_NOTION, RE_ID_PAQUET, RE_ID_STRUCTURE } from "./ids";
 

@@ -18,3 +18,4 @@ export * from "./seuils";
 export * from "./preuves";
 export * from "./synonymes";
 export * from "./indicateurs";
+export * from "./seance";

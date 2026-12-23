@@ -16,8 +16,16 @@ Appareil : iPhone 13, iOS : ______ (à noter)
 ## T-DEV-07 : écran Diagnostic
 Vérifier que s'affichent : version, mode installé, stockage persistant, quota, voix japonaises, erreurs récentes. Le bouton « Copier le diagnostic » colle un texte lisible dans Notes.
 
+## Jalon 4 : première utilisation
+1. Réglages → la version a changé ; onglet Paquets → choisir les deux fichiers (P0 et paquet privé) dans Fichiers : « Installé ».
+2. Étudier → Commencer → Montrer la réponse → **Écouter** : on entend le mot (T-AUD-01). Refaire avec l'interrupteur silencieux (T-AUD-04), puis après une mise en veille (T-AUD-03).
+3. Répondre à 3 cartes, fermer complètement l'application, la rouvrir : les 3 réponses sont comptées.
+4. Mode avion, application fermée puis rouverte : une séance fonctionne (T-PWA-02).
+5. Réglages → Préparer une sauvegarde → Enregistrer → « Enregistrer dans Fichiers » : le fichier existe.
+6. Restaurer ce fichier : « 0 ajouté, N déjà présents ».
+
 ## À venir
-Les scénarios T-DEV-01 à T-DEV-06 et T-AUD-01 à T-AUD-05 seront ajoutés avec les jalons concernés.
+T-DEV-02 (stockage après plusieurs jours) et T-DEV-04 à T-DEV-06 : jalons 5 à 7.
 
 ## Résultats
 

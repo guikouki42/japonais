@@ -27,5 +27,22 @@ Choix techniques :
 
 `ts-fsrs` 5.4.2 (MIT) est une **devDependency** utilisée seulement par `packages/outils-contenu/src/fsrs-etude.ts` ; elle n'entre pas dans l'application ni dans le domaine.
 Simulation (300 cartes, 120 jours, 10 nouvelles/jour, 3 graines, FSRS sans fuzz) : rappel moyen simple 0,808–0,820 contre FSRS 0,805–0,809 ; révisions simple 6 912–7 364 contre FSRS 7 681–8 050.
-Lecture honnête : **aucune différence démontrable** ici, car l'apprenant simulé est une hypothèse (oubli exponentiel) qui ne favorise aucun des deux. Cette étude ne tranche pas.
+Lecture honnête : **aucune différence démontrable** ici, car l'apprenant simulé est une hypothèse (oubli exponentiel) dont on ignore quel algorithme elle avantage. Cette étude ne tranche pas.
 Recommandation : garder le planificateur simple en V1 ; comparer sur le **journal réel** après quelques semaines (le journal contient déjà tout le nécessaire, dont `recall_predit`). Décision finale : l'utilisateur.
+
+## Jalon 4 — corrections et choix (2026-12-23)
+
+- **Bug J2 corrigé** : `jugerReponse` acceptait n'importe quel mot connu comme « synonyme valide » ; seuls les mots de même glose le sont.
+- **Bug J3 corrigé** : la remise à zéro attribue un nouvel identifiant d'appareil. Sans cela, réimporter une ancienne sauvegarde mélangeait deux suites de numéros et faussait les dates.
+- La lenteur est jugée par rapport à la médiane de la **carte** (et non de la facette, comme l'écrivait le §7) : l'état d'une carte ne dépend ainsi que de ses propres événements. [Provisoire]
+- Une auto-évaluation donnée après un indice (lecture affichée) est plafonnée à « difficile ».
+- Le quota de nouveautés compte des **cartes** (10 par jour) ; les facettes débloquées passent avant les mots nouveaux. « Je connais déjà » ne consomme pas le quota. [Provisoire]
+- Dans une séance, une carte en apprentissage revient en fin de file sans attendre le délai de 1 ou 10 minutes. [Provisoire]
+
+## Sécurité (audit du 2026-12-23)
+
+- Site construit contrôlé avant publication (`npm run controle-site`) : aucun identifiant de notion admis. Un test refuse aussi tout paquet privé suivi par Git.
+- Construction et publication séparées : le code tiers (npm) n'a aucun droit de publication. Actions épinglées par empreinte ; `npm ci --ignore-scripts`.
+- Dates : horloge très en avance puis corrigée = nouvelle suite d'événements ; à l'import, les événements datés de plus de 24 h dans le futur sont écartés et comptés.
+- CSP limitée aux fichiers du site (zod en mode `jitless`, donc sans `unsafe-eval`). Import limité à 20 Mo par fichier.
+- `overrides` npm : versions corrigées de `glob` et `node-html-parser`, outils de construction seulement. À retirer quand les paquets parents seront à jour.

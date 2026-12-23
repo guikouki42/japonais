@@ -6,11 +6,13 @@
  *   contenu nouvel-id <w|x|g|s> [nombre] [--registre contenu/registre-ids.txt]
  *   contenu statistiques <paquet.json>
  *   contenu construire <source.json> <sortie.json> [--ids ids.json] [--registre contenu/registre-ids.txt]
+ *   contenu controler-site <dossier construit>   (refuse tout contenu de cours : le site ne publie que du code)
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { validerStructure, type Paquet } from "@japonais/schemas";
 import { nouvelId } from "./ids";
+import { trouverContenuDeCours } from "./public";
 import { statistiques, validerContenu } from "./valider";
 import { convertirPrototype, lirePrototypeHtml } from "./convertir-prototype";
 import { construirePaquet } from "./construire";
@@ -32,6 +34,14 @@ function lirePaquet(chemin: string): Paquet {
 }
 
 switch (commande) {
+  case "controler-site": {
+    const [dossier] = positionnels;
+    if (!dossier || !existsSync(dossier)) { console.error("Dossier construit introuvable : lance d'abord npm run build."); process.exit(2); }
+    const trouves = trouverContenuDeCours(dossier);
+    for (const t of trouves) console.error(`CONTENU DE COURS DANS LE SITE : ${t}`);
+    console.log(trouves.length ? "Publication refusée." : "Site contrôlé : aucun contenu de cours.");
+    process.exit(trouves.length ? 1 : 0);
+  }
   case "valider": {
     const [fichier] = positionnels;
     if (!fichier) { console.error("Usage : contenu valider <paquet.json>"); process.exit(2); }

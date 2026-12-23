@@ -12,13 +12,20 @@
     "build": "npm run build -w @japonais/pwa",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "verifier": "npm run typecheck && npm test && npm run build",
-    "contenu": "tsx packages/outils-contenu/src/cli.ts"
+    "verifier": "npm run typecheck && npm test && npm run build && npm run controle-site",
+    "contenu": "tsx packages/outils-contenu/src/cli.ts",
+    "controle-site": "tsx packages/outils-contenu/src/cli.ts controler-site apps/pwa/dist"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.9",
     "ts-fsrs": "^5.4.2",
     "typescript": "^5.9.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^15.0.10"
+    },
+    "node-html-parser": "^9.0.22"
   }
 }

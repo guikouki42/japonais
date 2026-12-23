@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Evenement, Lexeme } from "@japonais/schemas";
 import {
   Etats, JOUR, MINUTE, HEURE, activerFacette, construireEtats, empreinteEtats, etiquetteCarte, facetteOuverte, genererUlid, indexerAmbiguite,
-  jugerReponse, modeEvoquer, ordonner, performanceRecente, planificateurSimple, resoudreCarte, resoudreSurcharges, lecturesExtra,
+  jugerReponse, modeEvoquer, motsDeMemeGlose, ordonner, performanceRecente, planificateurSimple, resoudreCarte, resoudreSurcharges, lecturesExtra,
   ecarterSoeurs, indiceProgressif, type ConfigRejeu, type EtatCarte, type Planificateur,
 } from "./index";
 
@@ -264,7 +264,7 @@ describe("T-SYN : synonymes, ambiguïté, surcharges", () => {
   const lx = (id: string, fr: string, desambig = false): Lexeme => ({
     id, rev: 1, tags: [], type: "mot",
     graphies: [{ id: "g1", texte: "x", kanji: false }], lectures: [{ id: "r1", kana: "x" }],
-    sens: [{ id: "s1", gloses: { fr }, categories: [] }],
+    sens: [{ id: "s1", gloses: { fr: fr.split(", ") }, categories: [] }],
     etudes: [{ id: "e1", facettes: ["evoquer"], ...(desambig ? { desambiguisation: { fr: "indice" } } : {}) }],
     provenance: { statut: "brouillon", origine: "ia" },
   } as unknown as Lexeme);
@@ -282,19 +282,22 @@ describe("T-SYN : synonymes, ambiguïté, surcharges", () => {
     expect(modeEvoquer(a, "e1", indexerAmbiguite([a]))).toBe("objectif");
     expect(modeEvoquer(a, "e1", indexerAmbiguite([a, b]))).toBe("auto_seulement");
   });
-  it("T-SYN-03 : réponse d'une autre notion → synonyme valide (neutre), pas une erreur", () => {
+  it("T-SYN-03 : seul un mot de MÊME GLOSE est un synonyme valide ; un mot sans rapport est une erreur", () => {
     const idx = indexerAmbiguite([a, b, c]);
-    expect(jugerReponse("Voir", ["regarder"], idx, a.id)).toBe("synonyme_valide");
-    expect(jugerReponse("manger", ["regarder"], idx, a.id)).toBe("synonyme_valide");
-    expect(jugerReponse("dormir", ["regarder"], idx, a.id)).toBe("incorrect");
-    expect(jugerReponse("regarder", ["regarder"], idx, a.id)).toBe("correct");
+    expect(motsDeMemeGlose(a, idx)).toEqual([b.id]);
+    expect(motsDeMemeGlose(c, idx)).toEqual([]);
+    expect(jugerReponse("みえる", ["みる"], ["みえる"])).toBe("synonyme_valide");
+    expect(jugerReponse("たべる", ["みる"], ["みえる"])).toBe("incorrect");
+    expect(jugerReponse("ミル", ["みる"], [])).toBe("correct");
+    expect(jugerReponse("見る", ["みる"], [])).toBe("incorrect");
+    expect(jugerReponse(" ", ["みる"], [])).toBe("incorrect");
     expect(indiceProgressif("たべる")).toBe("た");
   });
   it("T-SYN-04 : « Ce mot est aussi valide » : surcharge propre à l'étude cible", () => {
     const s = resoudreSurcharges([ev("surcharge_notion", { notion: "w_aaaaaaaaaa", acceptees_extra: { e1: { lectures: ["みる"] } } }, { ts: T0, seq: 1 })]);
     expect(lecturesExtra(s, "w_aaaaaaaaaa", "e1")).toEqual(["みる"]);
     expect(lecturesExtra(s, "w_aaaaaaaaaa", "e2")).toEqual([]);
-    expect(jugerReponse("みる", ["x"], new Map(), "w_aaaaaaaaaa", lecturesExtra(s, "w_aaaaaaaaaa", "e1"))).toBe("correct");
+    expect(jugerReponse("みる", ["x"], [], lecturesExtra(s, "w_aaaaaaaaaa", "e1"))).toBe("correct");
   });
   it("T-SYN-05 : la dernière surcharge d'une notion remplace la précédente, quel que soit l'ordre d'arrivée", () => {
     const s1 = ev("surcharge_notion", { notion: "w_aaaaaaaaaa", cartes_suspendues: [C1] }, { ts: T0, seq: 1 });

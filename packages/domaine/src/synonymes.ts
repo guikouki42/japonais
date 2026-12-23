@@ -40,18 +40,27 @@ export function modeEvoquer(lx: Lexeme, etudeId: string, index: ReadonlyMap<stri
 
 export type Verdict = "correct" | "synonyme_valide" | "incorrect";
 
-export interface Reglages { acceptees: readonly string[]; acceptees_extra: readonly string[] }
+/** Clé de comparaison d'une lecture : hiragana et katakana équivalents (jamais kanji et kana, §6.8). */
+export function cleLecture(s: string): string {
+  return normaliserTexte(s).replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+}
 
-/** Compare une réponse saisie à la cible : « correct » si égale, « synonyme_valide » si elle correspond à une autre notion installée. */
-export function jugerReponse(
-  reponse: string, attendues: readonly string[], autres: ReadonlyMap<string, ReadonlySet<string>>, notion: string, extra: readonly string[] = [],
-): Verdict {
-  const r = normaliserTexte(reponse);
+/** Autres mots installés qui partagent une glose avec `lx` (candidats « synonyme valide »). */
+export function motsDeMemeGlose(lx: Lexeme, index: ReadonlyMap<string, ReadonlySet<string>>, langue: "fr" | "en" = "fr"): string[] {
+  const ids = new Set<string>();
+  for (const sens of lx.sens) for (const g of sens.gloses[langue] ?? []) for (const id of index.get(normaliserTexte(g)) ?? []) if (id !== lx.id) ids.add(id);
+  return [...ids].sort();
+}
+
+/**
+ * Juge une réponse japonaise saisie pour `evoquer`. `synonymes` : UNIQUEMENT les formes des mots de même glose
+ * (voir `motsDeMemeGlose`) ; un mot japonais existant mais sans rapport est une erreur.
+ */
+export function jugerReponse(reponse: string, attendues: readonly string[], synonymes: readonly string[], extra: readonly string[] = []): Verdict {
+  const r = cleLecture(reponse);
   if (!r) return "incorrect";
-  if ([...attendues, ...extra].some((a) => normaliserTexte(a) === r)) return "correct";
-  const porteurs = autres.get(r);
-  if (porteurs && [...porteurs].some((id) => id !== notion)) return "synonyme_valide";
-  return "incorrect";
+  if ([...attendues, ...extra].some((a) => cleLecture(a) === r)) return "correct";
+  return synonymes.some((a) => cleLecture(a) === r) ? "synonyme_valide" : "incorrect";
 }
 
 /** Indice progressif : la première more de la lecture attendue. */

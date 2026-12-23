@@ -19,6 +19,8 @@ export interface EtatCarte extends EtatPlanification {
   jours_reussite: number[];
   /** Horodatage effectif de la première réussite (sert au déblocage des facettes, §13.5). */
   premiere_reussite: number | null;
+  /** Première présentation (quota de nouveautés du jour). */
+  premiere_vue: number | null;
   /** Dernières latences de réponses réussies (au plus 20), pour la politique de note. */
   latences_ms: number[];
   /** Tentatives neutres (synonyme valide, contestées) : exposition sans effet sur la planification. */
@@ -35,7 +37,7 @@ export const FACTEUR_LENTEUR = 2.5;
 export function etatInitialCarte(carte: string, plan: Planificateur): EtatCarte {
   return {
     ...plan.etatInitial(), carte, preuves: { objectif: 0, auto: 0 }, reussites: { objectif: 0, auto: 0 },
-    reussites_objectives_consecutives: 0, jours_reussite: [], premiere_reussite: null, latences_ms: [],
+    reussites_objectives_consecutives: 0, jours_reussite: [], premiere_reussite: null, premiere_vue: null, latences_ms: [],
     neutres: 0, declaree: false, dernier_evenement: null,
   };
 }
@@ -49,7 +51,10 @@ const mediane = (valeurs: number[]): number => {
 /** Politique de note (fonction versionnée des données brutes) : null si la tentative est neutre. */
 export function noteDepuisTentative(t: EvenementTentative["charge"], etat: Pick<EtatCarte, "latences_ms">): Note | null {
   if (t.correct === null) return null;
-  if (t.evaluation === "auto") return t.note_auto ?? (t.correct ? "bien" : "a_revoir");
+  if (t.evaluation === "auto") {
+    const note = t.note_auto ?? (t.correct ? "bien" : "a_revoir");
+    return t.indice && note !== "a_revoir" ? "difficile" : note; // un indice plafonne la note, même auto-évaluée
+  }
   if (!t.correct) return "a_revoir";
   if (t.indice) return "difficile";
   if (etat.latences_ms.length >= MIN_ECHANTILLON_LATENCE && t.latence_ms > FACTEUR_LENTEUR * mediane(etat.latences_ms)) return "difficile";
@@ -59,7 +64,7 @@ export function noteDepuisTentative(t: EvenementTentative["charge"], etat: Pick<
 export function appliquerTentative(
   etat: EtatCarte, evt: EvenementTentative, ts_effectif: number, plan: Planificateur, contestee: boolean,
 ): EtatCarte {
-  const suivi = { dernier_evenement: evt.id };
+  const suivi = { dernier_evenement: evt.id, premiere_vue: etat.premiere_vue ?? ts_effectif };
   const t = contestee ? { ...evt.charge, correct: null } : evt.charge;
   const note = noteDepuisTentative(t, etat);
   if (note === null) return { ...etat, ...suivi, neutres: etat.neutres + 1 };
@@ -81,7 +86,7 @@ export function appliquerTentative(
 
 /** `declaration_connu` : entre en révision avec un court intervalle, SANS compter comme preuve (T-EVI-03). */
 export function appliquerDeclarationConnu(etat: EtatCarte, evt: EvenementDeclarationConnu, ts_effectif: number, plan: Planificateur): EtatCarte {
-  return { ...etat, ...plan.declarerConnu(etat, ts_effectif), declaree: true, dernier_evenement: evt.id };
+  return { ...etat, ...plan.declarerConnu(etat, ts_effectif), declaree: true, premiere_vue: etat.premiere_vue ?? ts_effectif, dernier_evenement: evt.id };
 }
 
 export type EvenementDeCarte = EvenementTentative | EvenementDeclarationConnu | EvenementContestation;

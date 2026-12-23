@@ -67,9 +67,9 @@ describe("T-IMP : export, import, union", () => {
     const a = await appareilAvec(C1, 5, 1);
     const f = await a.exporter();
     const b = await nouvelle();
-    expect(await b.importer(f)).toEqual({ ajoutes: 5, ignores: 0 });
+    expect(await b.importer(f)).toEqual({ ajoutes: 5, ignores: 0, ecartes: 0 });
     const h = [await b.empreinteJournal(), await b.empreinteEtats()];
-    expect(await b.importer(f)).toEqual({ ajoutes: 0, ignores: 5 });
+    expect(await b.importer(f)).toEqual({ ajoutes: 0, ignores: 5, ecartes: 0 });
     expect([await b.empreinteJournal(), await b.empreinteEtats()]).toEqual(h);
   });
   it("T-IMP-02 : A puis B = B puis A", async () => {
@@ -105,8 +105,42 @@ describe("T-IMP : export, import, union", () => {
     expect((await b.tousLesEvenements())).toHaveLength(0);
     await b.importer(f);
     expect([await b.empreinteJournal(), await b.empreinteEtats()]).toEqual(avant);
-    const suite = await b.enregistrer(tentative(C1)); // la séquence repart après les événements importés
-    expect(suite.seq).toBe(f.nombre + 1);
+  });
+  it("remise à zéro, nouvelles réponses, puis import de l'ancienne sauvegarde : les anciennes dates restent justes", async () => {
+    const h = horloge();
+    const b = await nouvelle({ horloge: h });
+    await b.enregistrer(tentative(C1)); await b.enregistrer(tentative(C1));
+    const f = await b.exporter();
+    const avant = await b.etatCarte(C1);
+    await b.reinitialiser();
+    expect(b.appareil).not.toBe(f.appareil);
+    h.regler(T0 + 30 * 86_400_000);
+    await b.enregistrer(tentative(C2));
+    await b.importer(f);
+    expect(await b.etatCarte(C1)).toEqual(avant);
+  });
+  it("T-SEC-02 : horloge en avance puis corrigée : les réponses suivantes ont la bonne date ; l'import écarte les dates futures", async () => {
+    const h = horloge();
+    const b = await nouvelle({ horloge: h });
+    await b.enregistrer(tentative(C1));
+    h.regler(T0 + 400 * 86_400_000);
+    await b.enregistrer(tentative(C1));
+    h.regler(T0 + 86_400_000);
+    await b.enregistrer(tentative(C2)); await b.enregistrer(tentative(C2));
+    expect((await b.etatCarte(C2))!.derniere).toBeLessThan(T0 + 2 * 86_400_000);
+    expect((await b.verifierIntegrite()).ok).toBe(true);
+    const f = await b.exporter();
+    await b.reinitialiser();
+    expect(await b.importer(f)).toEqual({ ajoutes: 3, ignores: 0, ecartes: 1 });
+    expect((await b.etatCarte(C1))!.derniere).toBeLessThan(T0 + 86_400_000);
+    expect((await b.verifierIntegrite()).ok).toBe(true);
+  });
+  it("réglages : la dernière valeur l'emporte et suit la sauvegarde", async () => {
+    const a = await nouvelle(), b = await nouvelle();
+    await a.enregistrer({ type: "reglage", charge: { cle: "nouvelles_par_jour", valeur: 5 } });
+    await a.enregistrer({ type: "reglage", charge: { cle: "nouvelles_par_jour", valeur: 8 } });
+    await b.importer(await a.exporter());
+    expect((await b.lireReglages()).get("nouvelles_par_jour")).toBe(8);
   });
   it("T-IMP-05 : un octet modifié est détecté ; version de format inconnue refusée ; rien n'est écrit", async () => {
     const f = await (await appareilAvec(C1, 3, 1)).exporter();

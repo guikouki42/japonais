@@ -7,12 +7,15 @@ import {
   indexerAmbiguite, ordonner, planificateurSimple, planifierInstallation, plierCarte, resoudreCarte,
   type EtatCarte, type EvenementOrdonne, type Planificateur,
 } from "@japonais/domaine";
-import { validerEvenement, validerStructure, type Evenement, type Lexeme, type Paquet } from "@japonais/schemas";
+import { validerEvenement, validerStructure, type Evenement, type Lexeme, type Notion, type Paquet, type Parcours } from "@japonais/schemas";
 import { canonique, ErreurBase, MAGASINS, req, sha256, transaction, type Magasin } from "./idb";
 import { MIGRATIONS, NOM_BASE, VERSION_BASE, type Migration } from "./schema-bd";
 
 export const FORMAT_EXPORT = "japonais-export" as const;
 export const VERSION_FORMAT_EXPORT = 1 as const;
+
+/** Au-delà de cette avance sur l'horloge, une date est jugée anormale (fichier falsifié ou iPhone mal réglé). */
+export const AVANCE_MAX_MS = 24 * 3_600_000;
 
 export interface FichierExport {
   format: typeof FORMAT_EXPORT;
@@ -79,6 +82,7 @@ export class Base {
       if (nom === "VersionError") throw new ErreurBase("version_future", "La base a été créée par une version plus récente de l'application : rien n'a été modifié. Exporte les données brutes ou mets l'application à jour.");
       throw new ErreurBase("illisible", `Base illisible : ${(e as Error).message}. Rien n'a été modifié.`);
     }
+    db.onversionchange = () => db.close(); // laisse une version plus récente migrer
     const base = new Base(db, { ...opt, horloge: opt.horloge }, "");
     await base.initialiser();
     return base;
@@ -89,13 +93,15 @@ export class Base {
   fermer(): void { this.db.close(); }
   private aleatoire(n: number): Uint8Array { return (this.opt.aleatoire ?? aleatoireParDefaut)(n); }
 
+  private nouvelAppareil(): string { return [...this.aleatoire(5)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
+
   private async initialiser(): Promise<void> {
     await transaction(this.db, ["meta", "redirections"], "readwrite", async (tx) => {
       const meta = tx.objectStore("meta");
       const a = (await req(meta.get("appareil"))) as { cle: string; id: string } | undefined;
       if (a) this.appareilId = a.id;
       else {
-        this.appareilId = [...this.aleatoire(5)].map((b) => b.toString(16).padStart(2, "0")).join("");
+        this.appareilId = this.nouvelAppareil();
         meta.put({ cle: "appareil", id: this.appareilId });
       }
       if (!(await req(meta.get("seq")))) meta.put({ cle: "seq", valeur: 0 });
@@ -112,25 +118,36 @@ export class Base {
 
   /** Enregistre un événement ET met à jour l'état de la carte dans la MÊME transaction (§6.6). */
   async enregistrer(brut: BrutEvenement, decalage_min = 0): Promise<Evenement> {
-    return transaction(this.db, ["evenements", "etat_cartes", "meta", "surcharges"], "readwrite", async (tx) => {
+    const secours = this.nouvelAppareil();
+    let appareil = this.appareilId;
+    const evenement = await transaction(this.db, ["evenements", "etat_cartes", "meta", "surcharges"], "readwrite", async (tx) => {
       const meta = tx.objectStore("meta");
-      const seq = (((await req(meta.get("seq"))) as { valeur: number }).valeur) + 1;
+      appareil = ((await req(meta.get("appareil"))) as { id: string }).id;
+      let seq = (((await req(meta.get("seq"))) as { valeur: number }).valeur) + 1;
       const ts = this.opt.horloge();
-      const chaine = (await req(meta.get(`chaine:${this.appareilId}`))) as { te: number } | undefined;
+      let chaine = (await req(meta.get(`chaine:${appareil}`))) as { te: number } | undefined;
+      if (chaine && chaine.te > ts + AVANCE_MAX_MS) {
+        // L'horloge était très en avance puis a été corrigée : on ouvre une nouvelle suite, sinon toutes les réponses
+        // suivantes hériteraient de la date future (ts effectif croissant par appareil).
+        appareil = secours; seq = 1; chaine = undefined;
+        meta.put({ cle: "appareil", id: appareil });
+      }
       const te = Math.max(ts, chaine?.te ?? -Infinity);
-      const candidat = { ...brut, id: genererUlid(ts, this.aleatoire(10)), appareil: this.appareilId, seq, ts, decalage_min, v: 1 };
+      const candidat = { ...brut, id: genererUlid(ts, this.aleatoire(10)), appareil, seq, ts, decalage_min, v: 1 };
       const verdict = validerEvenement(candidat);
       if (!verdict.ok) throw new ErreurBase("fichier_invalide", `Événement invalide : ${verdict.erreurs.join(" ; ")}`);
       const evt = verdict.evenement;
       const carte = carteBrute(evt);
       tx.objectStore("evenements").put({ id: evt.id, evt, te, carte } satisfies EnregistrementEvenement);
       meta.put({ cle: "seq", valeur: seq });
-      meta.put({ cle: `chaine:${this.appareilId}`, seq, te });
+      meta.put({ cle: `chaine:${appareil}`, seq, te });
       this.opt.crochetApresEvenement?.();
       await this.mettreAJourCarte(tx, evt, te);
       if (evt.type === "surcharge_notion") await this.recalculerSurcharge(tx, evt.charge.notion);
       return evt;
     });
+    this.appareilId = appareil;
+    return evenement;
   }
 
   private async mettreAJourCarte(tx: IDBTransaction, evt: Evenement, te: number): Promise<void> {
@@ -276,9 +293,9 @@ export class Base {
 
   /**
    * Import par union d'identifiants (idempotent). Tout ou rien : fichier altéré, version inconnue, événement invalide ou conflit
-   * (même id, contenu différent) = refus, rien n'est écrit. Puis reconstruction complète des états (la reprise partielle viendra en V1.1).
+   * (même id, contenu différent) = refus. Les événements datés de plus de 24 h dans le futur sont écartés et comptés, rien n'est écrit. Puis reconstruction complète des états (la reprise partielle viendra en V1.1).
    */
-  async importer(donnees: unknown): Promise<{ ajoutes: number; ignores: number }> {
+  async importer(donnees: unknown): Promise<{ ajoutes: number; ignores: number; ecartes: number }> {
     const f = donnees as Partial<FichierExport> | null;
     if (!f || f.format !== FORMAT_EXPORT || !Array.isArray(f.evenements)) throw new ErreurBase("fichier_invalide", "Ce fichier n'est pas une sauvegarde de l'application.");
     if (f.version_format !== VERSION_FORMAT_EXPORT) throw new ErreurBase("fichier_invalide", `Version de format inconnue : ${String(f.version_format)}.`);
@@ -293,8 +310,10 @@ export class Base {
     }
     return transaction(this.db, ["evenements", "etat_cartes", "meta", "surcharges", "redirections"], "readwrite", async (tx) => {
       const store = tx.objectStore("evenements");
-      let ajoutes = 0, ignores = 0;
+      let ajoutes = 0, ignores = 0, ecartes = 0;
+      const limite = this.opt.horloge() + AVANCE_MAX_MS;
       for (const evt of valides) {
+        if (evt.ts > limite) { ecartes++; continue; }
         const existant = (await req(store.get(evt.id))) as EnregistrementEvenement | undefined;
         if (existant) {
           if (canonique(existant.evt) !== canonique(evt)) throw new ErreurBase("conflit", `Conflit : l'événement ${evt.id} existe déjà avec un contenu différent. Rien n'a été importé.`);
@@ -305,12 +324,15 @@ export class Base {
         ajoutes++;
       }
       if (ajoutes > 0) await this.reconstruireDansTransaction(tx);
-      return { ajoutes, ignores };
+      return { ajoutes, ignores, ecartes };
     });
   }
 
   /** V1 : seule la réinitialisation complète existe (la double confirmation est dans l'interface). Les paquets installés sont conservés. */
   async reinitialiser(): Promise<void> {
+    // Nouvel identifiant d'appareil : sinon les numéros de séquence repartiraient à 1 sous le même nom et se mélangeraient
+    // à ceux d'une ancienne sauvegarde réimportée (dates effectives faussées).
+    const nouvelId = this.nouvelAppareil();
     await transaction(this.db, ["evenements", "etat_cartes", "meta", "surcharges"], "readwrite", async (tx) => {
       tx.objectStore("evenements").clear();
       tx.objectStore("etat_cartes").clear();
@@ -319,7 +341,9 @@ export class Base {
       const toutes = (await req(meta.getAll())) as { cle: string }[];
       for (const m of toutes) if (m.cle.startsWith("chaine:")) meta.delete(m.cle);
       meta.put({ cle: "seq", valeur: 0 });
+      meta.put({ cle: "appareil", id: nouvelId });
     });
+    this.appareilId = nouvelId;
   }
 
   // ------------------------------------------------------------------ paquets -------------------------------------------
@@ -415,6 +439,23 @@ export class Base {
     return transaction(this.db, ["ambiguite"], "readonly", async (tx) => {
       const toutes = (await req(tx.objectStore("ambiguite").getAll())) as { cle: string; notions: string[] }[];
       return new Map(toutes.map((r) => [r.cle, new Set(r.notions)]));
+    });
+  }
+
+  async toutesLesNotions(): Promise<(Notion & { paquet: string })[]> {
+    return transaction(this.db, ["notions"], "readonly", async (tx) => (await req(tx.objectStore("notions").getAll())) as (Notion & { paquet: string })[]);
+  }
+
+  async tousLesParcours(): Promise<(Parcours & { paquet: string })[]> {
+    return transaction(this.db, ["parcours"], "readonly", async (tx) => (await req(tx.objectStore("parcours").getAll())) as (Parcours & { paquet: string })[]);
+  }
+
+  /** Réglages : le dernier événement `reglage` de chaque clé l'emporte (ils suivent donc la sauvegarde). */
+  async lireReglages(): Promise<Map<string, unknown>> {
+    return transaction(this.db, ["evenements"], "readonly", async (tx) => {
+      const l = (await req(tx.objectStore("evenements").index("type_ts").getAll(IDBKeyRange.bound(["reglage", -Infinity], ["reglage", Infinity])))) as EnregistrementEvenement[];
+      const tries = l.map((e) => ({ evt: e.evt, ts_effectif: e.te })).sort(comparerOrdonnes);
+      return new Map(tries.flatMap((o) => (o.evt.type === "reglage" ? [[o.evt.charge.cle, o.evt.charge.valeur] as const] : [])));
     });
   }
 

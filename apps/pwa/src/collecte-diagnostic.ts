@@ -27,7 +27,7 @@ export function voixJaponaises(): VoixJa[] | "synthese-indisponible" {
     .map((v) => ({ nom: v.name, lang: v.lang, locale: v.localService }));
 }
 
-function modeInstalle(): boolean {
+export function estInstallee(): boolean {
   const nav = navigator as Navigator & { standalone?: boolean };
   return nav.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
 }
@@ -50,7 +50,7 @@ export async function collecterDiagnostic(): Promise<Diagnostic> {
     version: __APP_VERSION__,
     date_build: __BUILD_DATE__,
     commit: __BUILD_COMMIT__,
-    mode_installe: modeInstalle(),
+    mode_installe: estInstallee(),
     stockage_persistant: persistant,
     quota_octets: quota,
     usage_octets: usage,
