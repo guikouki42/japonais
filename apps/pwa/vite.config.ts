@@ -7,15 +7,11 @@ const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), 
 // Sur GitHub Pages, le site vit sous /nom-du-depot/ : le déploiement fournit BASE_PATH.
 const base = process.env["BASE_PATH"] ?? "/";
 
-/** Politique de sécurité : seulement les fichiers du site. Ajoutée à la construction (le mode dev a besoin de scripts en ligne). */
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'";
-const csp: Plugin = {
-  name: "csp",
-  apply: "build",
-  transformIndexHtml: () => [
-    { tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: CSP }, injectTo: "head-prepend" },
-    { tag: "meta", attrs: { name: "referrer", content: "no-referrer" }, injectTo: "head-prepend" },
-  ],
+/** La CSP est dans index.html. Vite la rend inutilisable en développement seulement (scripts en ligne) : on l'y retire. */
+const sansCspEnDev: Plugin = {
+  name: "sans-csp-en-dev",
+  apply: "serve",
+  transformIndexHtml: (html) => html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, ""),
 };
 
 export default defineConfig({
@@ -27,7 +23,7 @@ export default defineConfig({
   },
   plugins: [
     preact(),
-    csp,
+    sansCspEnDev,
     VitePWA({
       registerType: "prompt", // jamais de rechargement en pleine séance (T-DEV-03)
       includeAssets: ["apple-touch-icon.png"],

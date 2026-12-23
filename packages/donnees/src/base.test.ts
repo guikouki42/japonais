@@ -171,6 +171,27 @@ describe("T-IMP : export, import, union", () => {
   });
 });
 
+describe("T-SEC-03 : fichiers malveillants", () => {
+  const signer = async (evenements: unknown[]) => { const { sha256, canonique } = await import("./idb"); return { format: "japonais-export", version_format: 1, schema_evenements: 1, cree_le: 1, appareil: "x", nombre: evenements.length, somme: await sha256(canonique(evenements)), evenements }; };
+  const evenement = (charge: string) => JSON.parse(`{"id":"01KDZZZZZZZZZZZZZZZZZZZZZZ","appareil":"x","seq":1,"ts":1,"decalage_min":0,"v":1,"type":"reglage","charge":${charge}}`) as unknown;
+  it.each(["__proto__", "constructor", "prototype"])("clé %s refusée à toute profondeur, dans une sauvegarde comme dans un paquet", async (cle) => {
+    const b = await nouvelle();
+    await expect(b.importer(await signer([evenement(`{"cle":"a","valeur":{"x":[{"${cle}":{"pollue":1}}]}}`)]))).rejects.toMatchObject({ code: "fichier_invalide" });
+    const p = JSON.stringify(paquetMini("paquet-a", "1.0.0", [], ["w_aaaaaaaaaa"])).replace('"origine":"ia"', `"origine":"ia","champs":{"${cle}":{"statut":"verifie"}}`);
+    await expect(b.installerPaquets([JSON.parse(p)])).rejects.toMatchObject({ code: "installation_refusee" });
+    expect(({} as { pollue?: unknown }).pollue).toBeUndefined();
+    expect([(await b.tousLesEvenements()).length, (await b.paquetsInstalles()).length]).toEqual([0, 0]);
+  });
+  it("structure très imbriquée, texte démesuré, champ inconnu, trop de fichiers : refus propre, rien d'écrit", async () => {
+    const b = await nouvelle();
+    await expect(b.importer(JSON.parse("[".repeat(5000) + "]".repeat(5000)))).rejects.toThrow(/imbriquée/);
+    await expect(b.importer(await signer([evenement(JSON.stringify({ cle: "a", valeur: "x".repeat(100_001) }))]))).rejects.toThrow(/long/);
+    await expect(b.installerPaquets([{ ...(paquetMini("paquet-a", "1.0.0", []) as object), script: "alert(1)" }])).rejects.toMatchObject({ code: "installation_refusee" });
+    await expect(b.installerPaquets(Array.from({ length: 21 }, (_, i) => paquetMini(`paquet-${i}`, "1.0.0", [])))).rejects.toThrow(/Trop de fichiers/);
+    expect(await b.paquetsInstalles()).toHaveLength(0);
+  });
+});
+
 describe("T-PRG : réinitialisation (V1)", () => {
   it("T-PRG-01 : la réinitialisation complète supprime journal et états, garde les paquets installés", async () => {
     const b = await nouvelle();

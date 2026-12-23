@@ -16,7 +16,7 @@ import { validerStructure, type Paquet } from "@japonais/schemas";
 import { cleMot } from "@japonais/domaine";
 import { construireJlpt, enrichirPaquet, type Jmdict, type MotJlpt } from "./jmdict";
 import { nouvelId } from "./ids";
-import { trouverContenuDeCours } from "./public";
+import { problemesDePage, trouverContenuDeCours } from "./public";
 import { statistiques, validerContenu } from "./valider";
 import { convertirPrototype, lirePrototypeHtml } from "./convertir-prototype";
 import { construirePaquet } from "./construire";
@@ -42,9 +42,12 @@ switch (commande) {
     const [dossier] = positionnels;
     if (!dossier || !existsSync(dossier)) { console.error("Dossier construit introuvable : lance d'abord npm run build."); process.exit(2); }
     const trouves = trouverContenuDeCours(dossier);
+    const page = problemesDePage(readFileSync(`${dossier}/index.html`, "utf8"));
+    for (const x of page) console.error(`PAGE : ${x}`);
     for (const t of trouves) console.error(`CONTENU DE COURS DANS LE SITE : ${t}`);
-    console.log(trouves.length ? "Publication refusée." : "Site contrôlé : aucun contenu de cours.");
-    process.exit(trouves.length ? 1 : 0);
+    const refus = trouves.length + page.length > 0;
+    console.log(refus ? "Publication refusée." : "Site contrôlé : aucun contenu de cours, politique de sécurité en place.");
+    process.exit(refus ? 1 : 0);
   }
   case "valider": {
     const [fichier] = positionnels;

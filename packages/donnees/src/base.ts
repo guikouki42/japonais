@@ -9,6 +9,7 @@ import {
 } from "@japonais/domaine";
 import { validerEvenement, validerStructure, type Evenement, type Lexeme, type Notion, type Paquet, type Parcours, type Relation } from "@japonais/schemas";
 import { canonique, ErreurBase, MAGASINS, req, sha256, transaction, type Magasin } from "./idb";
+import { contenuDangereux } from "./garde";
 import { MIGRATIONS, NOM_BASE, VERSION_BASE, type Migration } from "./schema-bd";
 
 export const FORMAT_EXPORT = "japonais-export" as const;
@@ -16,6 +17,8 @@ export const VERSION_FORMAT_EXPORT = 1 as const;
 
 /** Au-delà de cette avance sur l'horloge, une date est jugée anormale (fichier falsifié ou iPhone mal réglé). */
 export const AVANCE_MAX_MS = 24 * 3_600_000;
+
+const FICHIERS_MAX = 20;
 
 export interface FichierExport {
   format: typeof FORMAT_EXPORT;
@@ -330,6 +333,8 @@ export class Base {
    * (même id, contenu différent) = refus. Les événements datés de plus de 24 h dans le futur sont écartés et comptés, rien n'est écrit. Puis reconstruction complète des états (la reprise partielle viendra en V1.1).
    */
   async importer(donnees: unknown): Promise<{ ajoutes: number; ignores: number; ecartes: number }> {
+    const danger = contenuDangereux(donnees);
+    if (danger) throw new ErreurBase("fichier_invalide", `Fichier refusé : ${danger}. Rien n'a été importé.`);
     const f = donnees as Partial<FichierExport> | null;
     if (!f || f.format !== FORMAT_EXPORT || !Array.isArray(f.evenements)) throw new ErreurBase("fichier_invalide", "Ce fichier n'est pas une sauvegarde de l'application.");
     if (f.version_format !== VERSION_FORMAT_EXPORT) throw new ErreurBase("fichier_invalide", `Version de format inconnue : ${String(f.version_format)}.`);
@@ -391,8 +396,11 @@ export class Base {
    * Même paquet + même version + même contenu = rien à faire ; même version avec un contenu différent ou version plus ancienne = refus.
    */
   async installerPaquets(lot: unknown[]): Promise<{ installes: string[]; inchanges: string[] }> {
+    if (lot.length > FICHIERS_MAX) throw new ErreurBase("installation_refusee", `Trop de fichiers à la fois (${FICHIERS_MAX} au maximum).`);
     const paquets: Paquet[] = [];
     for (const [i, brut] of lot.entries()) {
+      const danger = contenuDangereux(brut);
+      if (danger) throw new ErreurBase("installation_refusee", `Fichier n°${i + 1} refusé : ${danger}. Rien n'a été installé.`);
       const v = validerStructure(brut);
       if (!v.ok) throw new ErreurBase("installation_refusee", `Fichier n°${i + 1} invalide : ${v.erreurs.slice(0, 3).map((e) => `${e.chemin} ${e.message}`).join(" ; ")}`);
       paquets.push(v.paquet);

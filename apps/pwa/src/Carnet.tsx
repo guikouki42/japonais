@@ -62,7 +62,7 @@ export function Carnet({ base, d, surRetour, recharger }: PropsEcran & { d: Donn
       )}
       {(choisi || requete.trim()) && <>
         <label>Où l'as-tu vu ou entendu ? (facultatif)
-          <input class="recherche" type="text" value={contexte} placeholder="menu du restaurant, panneau de la gare…" onInput={(e) => setContexte(e.currentTarget.value)} />
+          <input class="recherche" type="text" autocomplete="off" spellcheck={false} value={contexte} placeholder="menu du restaurant, panneau de la gare…" onInput={(e) => setContexte(e.currentTarget.value)} />
         </label>
         <div class="pile">
           {choisi && !dejaPrevu && <button class="principal" disabled={occupe} onClick={() => void garder(choisi, true)}>L'étudier en priorité</button>}

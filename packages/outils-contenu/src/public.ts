@@ -40,3 +40,17 @@ export function trouverContenuDeCours(dossier: string): string[] {
   parcourir(dossier);
   return trouves;
 }
+
+/** Contrôle de la page construite : politique de sécurité présente, aucun script en ligne, aucune ressource d'un autre site. */
+export function problemesDePage(html: string): string[] {
+  const p: string[] = [];
+  const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(html)?.[1]?.replace(/&#39;/g, "'") ?? "";
+  if (!csp) p.push("politique de sécurité (CSP) absente");
+  for (const d of ["default-src 'none'", "script-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"]) if (csp && !csp.includes(d)) p.push(`CSP : « ${d} » manque`);
+  if (/unsafe-|https?:|\*/.test(csp)) p.push("CSP trop permissive");
+  if (csp && html.indexOf("Content-Security-Policy") > html.search(/<(script|link)\b/)) p.push("CSP placée après une ressource");
+  if (/<script(?![^>]*\bsrc=)[^>]*>/.test(html)) p.push("script en ligne");
+  if (/<(?:script|link|img|iframe)[^>]*(?:src|href)="(?:https?:)?\/\//.test(html)) p.push("ressource d'un autre site");
+  if (/\son[a-z]+="/.test(html)) p.push("gestionnaire d'événement en ligne");
+  return p;
+}

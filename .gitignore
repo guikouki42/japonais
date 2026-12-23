@@ -5,3 +5,17 @@ dist
 # Contenu privé : ne jamais versionner (voir docs/decisions.md, D11)
 paquets-prives/
 dist-ts
+
+# Données personnelles et contenus sous droits : jamais dans ce dépôt public
+.env
+.env.*
+*.pem
+*.key
+*.zip
+*sauvegarde*.json
+*copie-brute*.json
+*export*.json
+prive-*.json
+vocabulaire-jlpt*.json
+jmdict*.json
+JMdict*

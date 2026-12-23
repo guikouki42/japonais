@@ -158,7 +158,7 @@ function Production({ base, unite, evts, recharger }: PropsEcran & { unite: Unit
       <h2>Texte libre</h2>
       <p>{consigne}</p>
       <p class="discret">L'application ne corrige pas ce texte et il ne change aucun de tes résultats. Fais-le relire par un professeur ou un ami japonais.</p>
-      <textarea lang="ja" rows={6} aria-label="Ton texte" value={texte} onInput={(e) => setTexte(e.currentTarget.value)} />
+      <textarea spellcheck={false} autocomplete="off" lang="ja" rows={6} aria-label="Ton texte" value={texte} onInput={(e) => setTexte(e.currentTarget.value)} />
       <button class="principal" disabled={!texte.trim()} onClick={() => void faire(base.enregistrer({ type: "production", charge: { id: `p-${Date.now()}`, unite: unite.id, consigne, texte: texte.trim(), evaluation: "non_evaluee" } }, decalageLocal()), "Texte enregistré.").then((ok) => { if (ok) setTexte(""); })}>Enregistrer</button>
       {message && <p role="status">{message}</p>}
       {passees.length > 0 && <h2>Tes textes</h2>}
