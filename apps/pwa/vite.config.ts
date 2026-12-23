@@ -8,7 +8,7 @@ const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), 
 const base = process.env["BASE_PATH"] ?? "/";
 
 /** Politique de sécurité : seulement les fichiers du site. Ajoutée à la construction (le mode dev a besoin de scripts en ligne). */
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'";
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'";
 const csp: Plugin = {
   name: "csp",
   apply: "build",
@@ -46,7 +46,10 @@ export default defineConfig({
           { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
-      workbox: { globPatterns: ["**/*.{js,css,html,png,svg,webmanifest}"] },
+      workbox: { globPatterns: ["**/*.{js,css,html,png,svg,webmanifest}"],
+        // La police n'est téléchargée que si elle est affichée, puis reste disponible hors ligne.
+        runtimeCaching: [{ urlPattern: ({ request }) => request.destination === "font", handler: "CacheFirst", options: { cacheName: "polices" } }],
+      },
     }),
   ],
 });

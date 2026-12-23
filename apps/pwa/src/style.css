@@ -1,5 +1,6 @@
+@font-face { font-family: "Klee One"; src: url("./polices/klee-one.woff2") format("woff2"); font-display: swap; }
 :root {
-  color-scheme: light dark;
+  color-scheme: light dark; --ja: 1; --police-ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
   --fond: #f7f6f3; --surface: #fff; --texte: #1d2430; --discret: #5c6573; --trait: #dcdad3;
   --bleu: #1f3a5f; --sur-bleu: #fff; --rouge: #a3271f; --ambre: #7c5200; --vert: #1d6440;
   font-family: -apple-system, system-ui, sans-serif; line-height: 1.45;
@@ -13,7 +14,7 @@ main { max-width: 36rem; margin: 0 auto; padding: 1rem 1rem calc(6rem + env(safe
 h2 { font-size: 1.35rem; margin: 1.4rem 0 .5rem; }
 section:first-child > h2:first-child { margin-top: .4rem; }
 /* 16 px minimum : évite le zoom automatique d'iOS dans les champs de saisie (T-DEV-05) */
-input, textarea, select, button, .bouton { font: inherit; font-size: 16px; }
+input, textarea, select, button, .bouton { font: inherit; font-size: max(16px, 1rem); }
 button, .bouton, select { min-height: 44px; padding: .6rem 1rem; border: 1px solid var(--trait); border-radius: 10px; background: var(--surface); color: var(--texte); touch-action: manipulation; }
 button:focus-visible, select:focus-visible, .bouton:focus-within { outline: 3px solid var(--bleu); outline-offset: 2px; }
 .bouton, .bouton.principal { display: flex; align-items: center; justify-content: center; margin: .6rem 0; cursor: pointer; }
@@ -37,19 +38,20 @@ nav { position: fixed; inset: auto 0 0; display: flex; background: var(--surface
 nav button { flex: 1; border: 0; border-radius: 0; background: none; min-height: 54px; color: var(--discret); }
 nav button[aria-current] { color: var(--bleu); font-weight: 700; box-shadow: inset 0 3px var(--bleu); }
 
-.ja, .lecture, [lang="ja"] { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", sans-serif; }
+.ja, .lecture, [lang="ja"] { font-family: var(--police-ja); font-size: calc(1em * var(--ja)); }
+[lang="fr"] { font-family: -apple-system, system-ui, sans-serif; }
 .carte { text-align: center; padding-bottom: 3rem; }
 .barre { display: flex; justify-content: space-between; align-items: center; }
 .question { color: var(--discret); margin: 1.5rem 0 .3rem; }
 .recto { font-size: 1.9rem; margin: .4rem 0; overflow-wrap: anywhere; }
-.recto.ja { font-size: 2.9rem; line-height: 1.25; }
-.lecture { font-size: 1.5rem; margin: .3rem 0; }
+.recto.ja { font-size: calc(2.9rem * var(--ja)); line-height: 1.25; }
+.lecture { font-size: calc(1.5rem * var(--ja)); margin: .3rem 0; }
 .sens { font-size: 1.35rem; margin: .4rem 0; }
 .badge { display: inline-block; font-size: .85rem; color: var(--ambre); border: 1px solid currentColor; border-radius: 99px; padding: .1rem .7rem; margin: .3rem 0; }
 .actions { position: fixed; inset: auto 0 0; padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); background: var(--fond); max-width: 36rem; margin: 0 auto; }
 .actions .lien { width: 100%; }
 .notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
-.notes button { padding: .5rem .1rem; font-size: 15px; }
+.notes button { padding: .5rem .1rem; font-size: .94rem; overflow-wrap: anywhere; }
 .notes small { display: block; color: var(--discret); }
 .a_revoir { border-color: var(--rouge); } .difficile { border-color: var(--ambre); } .bien, .facile { border-color: var(--vert); }
 
@@ -61,15 +63,16 @@ nav button[aria-current] { color: var(--bleu); font-weight: 700; box-shadow: ins
 .options small, .modes small { display: block; font-size: .8rem; color: var(--discret); }
 .options .juste { border: 2px solid var(--vert); }
 .options .faux { border: 2px solid var(--rouge); }
-.phrase { font-size: 1.55rem; line-height: 1.6; margin: .6rem 0; }
+.phrase { font-size: calc(1.55rem * var(--ja)); line-height: 1.6; margin: .6rem 0; }
+.trou:not(.rempli) { display: inline-block; min-width: 2.6em; }
 .trou { border-bottom: 2px solid var(--bleu); padding: 0 .2rem; color: var(--bleu); }
-.motif { font-size: 1.5rem; margin: .4rem 0; }
+.motif { font-size: calc(1.5rem * var(--ja)); margin: .4rem 0; }
 .explication { text-align: left; }
 .exemple { border-top: 1px solid var(--trait); margin-top: 1rem; padding-top: .6rem; }
-.exemple p { margin: .2rem 0; } .exemple p:first-child { font-size: 1.15rem; }
+.exemple p { margin: .2rem 0; } .exemple p:first-child { font-size: calc(1.15rem * var(--ja)); }
 .proches { text-align: left; margin: .8rem 0; } .proches p { margin: 0; } .proches ul { margin: .3rem 0; padding-left: 1.2rem; }
 .puces { margin: .8rem 0; } .puces > button { margin: .15rem; padding: .4rem .8rem; border-radius: 99px; }
-.apercu { font-size: 1.9rem; min-height: 2.6rem; margin: .8rem 0 .3rem; }
+.apercu { font-size: calc(1.9rem * var(--ja)); min-height: 2.6rem; margin: .8rem 0 .3rem; }
 .saisie label { text-align: left; display: block; }
 .saisie input { width: 100%; min-height: 50px; font-size: 1.15rem; padding: .5rem .8rem; margin: .3rem 0 .7rem; border: 1px solid var(--discret); border-radius: 10px; background: var(--surface); color: var(--texte); }
 .modes { border: 0; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
@@ -93,4 +96,12 @@ textarea { width: 100%; padding: .6rem .8rem; border: 1px solid var(--discret); 
 .outils { text-align: left; margin: .6rem 0; } .outils summary { color: var(--bleu); min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .ligne { display: flex; gap: .5rem; margin-bottom: .8rem; }
 .criteres { border: 0; padding: 0; margin: 0; } .criteres .case { margin: .6rem 0; }
-.texte-libre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.1rem; }
+.texte-libre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: calc(1.1rem * var(--ja)); }
+.options button[lang="ja"] { font-size: calc(1.15rem * var(--ja)); }
+.saisie input, .recherche { font-size: max(16px, 1.1rem); }
+.apercu-affichage { text-align: center; }
+.polices { border: 0; padding: 0; margin: 1.5rem 0 0; } .polices legend { padding: 0; }
+.polices label { display: flex; gap: .7rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--trait); min-height: 44px; }
+.polices input { width: 22px; height: 22px; flex: none; margin: 0; } .polices small { display: block; }
+.echantillon { font-size: 1.6rem; margin-right: .4rem; }
+a { color: var(--bleu); }

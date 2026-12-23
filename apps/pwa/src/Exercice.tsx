@@ -236,7 +236,7 @@ function QcmTrou(p: PropsExercice & { type: TypeExercice; trou: TrouPose; gramma
   return (
     <div class="carte">
       <p class="question">Complète la phrase</p>
-      <p class="phrase" lang="ja">{trou.avant}<span class={`trou ${q.choisie ? "rempli" : ""}`}>{q.choisie ? trou.trou.segment : "　　"}</span>{trou.apres}</p>
+      <p class="phrase" lang="ja">{trou.avant}<span class={`trou ${q.choisie ? "rempli" : ""}`}>{q.choisie ? trou.trou.segment : "\u00a0"}</span>{trou.apres}</p>
       <p>{trou.phrase.traductions.fr}</p>
       {!q.choisie && <>
         {lecture && <p class="discret" lang="ja">{trou.lecture_masquee}</p>}

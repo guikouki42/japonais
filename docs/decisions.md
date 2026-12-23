@@ -64,3 +64,8 @@ Recommandation : garder le planificateur simple en V1 ; comparer sur le **journa
 - Objectif « atteint (estimation) » : toutes les notions vues, nombre de réponses corrigées requis, et taux requis sur les 10 dernières [Provisoire].
 - Clôture d'un signalement et date de la dernière sauvegarde : événements `reglage`, sans nouveau type d'événement.
 - Sauvegarde annulée dans la feuille de partage = non comptée ; le rappel reste.
+
+## Affichage (2026-12-23, demande de l'utilisateur)
+
+- Taille du texte, taille du japonais et police du japonais, réglées **par appareil** (localStorage, hors sauvegarde).
+- Klee One (SIL OFL 1.1, Fontworks) réduite aux kana, aux kanji JIS de niveau 1 et aux kanji d'usage courant ; licence jointe au site. Les autres polices sont celles de l'appareil ; une police absente n'est pas proposée.

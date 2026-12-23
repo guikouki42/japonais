@@ -1,4 +1,5 @@
 import { useState } from "preact/hooks";
+import { ReglageAffichage } from "./ReglageAffichage";
 import { EcranDiagnostic } from "./EcranDiagnostic";
 import { CLE_SAUVEGARDE, decalageLocal, fichierJson, lireJson, messageErreur, partagerOuTelecharger, type PropsEcran } from "./outils";
 
@@ -13,6 +14,7 @@ export function EcranReglages({ base }: PropsEcran) {
 
   return (
     <>
+      <ReglageAffichage />
       <section>
         <h2>Sauvegarde</h2>
         <p>Ta progression n'existe que sur cet appareil. La sauvegarde ne contient pas les paquets : garde aussi leurs fichiers. Le fichier n'est pas chiffré : range-le dans un endroit privé.</p>
