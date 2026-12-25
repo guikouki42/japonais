@@ -3,6 +3,7 @@ import { chercherMots, CLE_CARNET, lireCarnet, modifierSurcharge, notionsEtudiee
 import type { Lexeme } from "@japonais/schemas";
 import { ecriture } from "./commun";
 import { CLE_ETUDIER, type DonneesEtude } from "./donnees-etude";
+import { CLE_MOT_PERSO, MotPerso } from "./MotPerso";
 import { decalageLocal, messageErreur, type PropsEcran } from "./outils";
 
 const date = (ts: number) => new Date(ts).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
@@ -14,6 +15,8 @@ export function Carnet({ base, d, surRetour, recharger }: PropsEcran & { d: Donn
   const [choisi, setChoisi] = useState<Lexeme | null>(null);
   const [message, setMessage] = useState("");
   const [occupe, setOccupe] = useState(false);
+  const [ajout, setAjout] = useState<string | null>(null); // null : fermé ; "" : nouveau ; sinon : mot à modifier
+  const [retrait, setRetrait] = useState("");
   const etudies = useMemo(() => notionsEtudiees(d.etats), [d]);
   const trouves = useMemo(() => chercherMots(d.lexemes.values(), requete, 8, (id) => etudies.has(id)), [requete, d]);
   const carnet = lireCarnet(d.reglages);
@@ -37,6 +40,21 @@ export function Carnet({ base, d, surRetour, recharger }: PropsEcran & { d: Donn
     if (mot && etudier) await regler(CLE_ETUDIER + mot.id, true);
   }, mot ? (etudier ? "Noté. Ce mot passera avant ceux de tes listes." : "Noté dans ton carnet.") : "Noté dans ton carnet, sans carte à étudier.");
 
+  if (ajout !== null) return (
+    <section>
+      <MotPerso d={d} depart={requete.trim()} modifie={d.perso.find((p) => p.id === ajout)} occupe={occupe}
+        surRetour={() => setAjout(null)}
+        surChoix={(m) => { setAjout(null); setChoisi(m); scrollTo(0, 0); }}
+        surValider={(id, valeur, texte) => void executer(async () => {
+          await regler(CLE_MOT_PERSO + id, valeur);
+          if (!ajout) await regler(CLE_ETUDIER + id, true);
+          setAjout(null);
+          scrollTo(0, 0);
+        }, texte)} />
+      {message && <p role="alert" class="alerte">{message}</p>}
+    </section>
+  );
+
   const dejaPrevu = choisi && (etudies.has(choisi.id) || d.a_etudier.has(choisi.id));
   const inconnus = carnet.filter((e) => !e.notion);
   return (
@@ -58,6 +76,7 @@ export function Carnet({ base, d, surRetour, recharger }: PropsEcran & { d: Donn
           </label>
           {requete.trim() && <ul class="resultats">{trouves.map((m) => { const e = ecriture(m); return <li key={m.id}><button onClick={() => setChoisi(m)}><span lang="ja">{e.graphie}{e.lecture !== e.graphie ? `（${e.lecture}）` : ""}</span> {texteGloses(m)}</button></li>; })}</ul>}
           {requete.trim() && trouves.length === 0 && <p>Absent de tes paquets.</p>}
+          <button class="large" onClick={() => { setMessage(""); setAjout(""); scrollTo(0, 0); }}>{requete.trim() ? "Aucun ne convient : ajouter mon mot" : "Ajouter un mot à moi"}</button>
         </>
       )}
       {(choisi || requete.trim()) && <>
@@ -71,6 +90,15 @@ export function Carnet({ base, d, surRetour, recharger }: PropsEcran & { d: Donn
         </div>
       </>}
       {message && <p role="status" class="succes">{message}</p>}
+
+      {d.perso.length > 0 && <>
+        <h2>Tes mots ajoutés ({d.perso.length})</h2>
+        <ul class="resultats">{d.perso.map((p) => (
+          <li key={p.id}><span lang="ja">{p.ecriture}{p.lecture !== p.ecriture ? `（${p.lecture}）` : ""}</span> {p.sens}
+            <div>{retrait === p.id
+              ? <>Supprimer ce mot et ses cartes ? <button class="lien danger" disabled={occupe} onClick={() => { setRetrait(""); void executer(async () => { await regler(CLE_MOT_PERSO + p.id, null); await regler(CLE_ETUDIER + p.id, null); }, "Mot supprimé."); }}>Supprimer</button> <button class="lien" onClick={() => setRetrait("")}>Garder</button></>
+              : <><button class="lien" aria-label={`Modifier ${p.ecriture}`} onClick={() => { setMessage(""); setAjout(p.id); scrollTo(0, 0); }}>Modifier</button> <button class="lien" aria-label={`Supprimer ${p.ecriture}`} onClick={() => setRetrait(p.id)}>Supprimer</button></>}</div></li>))}</ul>
+      </>}
 
       {carnet.length > 0 && <>
         <h2>Ton carnet ({carnet.length})</h2>

@@ -109,3 +109,11 @@ Décisions validées par l'utilisateur après l'audit des 41 fiches et trois avi
 4. Après la semaine d'usage : l'écoute d'abord, puis l'expression.
 5. Principe pour la future séance en minutes : 5 minutes de contexte protégées, sauf juste après une absence.
 6. Phrases libres : avis d'un ami japonais d'abord ; IA extérieure au cas par cas, par copie manuelle, jamais automatiquement.
+
+## Mots personnels et tracé des kanji (2026-12-25)
+
+Demandés par l'utilisateur pendant la semaine d'essai.
+
+- **Mots ajoutés** : réglages `mot_perso:<id>` dans le journal, donc inclus dans la sauvegarde ; aucun paquet modifié. L'identifiant est déduit de l'écriture et de la lecture : le même mot ajouté sur deux appareils reste un seul mot. Même écriture et même lecture = création refusée ; un seul des deux = l'utilisateur compare. Si un paquet apporte plus tard ce mot, `cleMot` évite de l'introduire deux fois.
+- **Tracer** : onglet à part, sur les kanji des mots étudiés, sans note, sans événement, sans carte. Revient sur « rien pour l'instant » (contre-analyse du 23), à la demande de l'utilisateur. Pas de correction automatique du tracé.
+- Données : KanjiVG (CC BY-SA 3.0), révision 9b39713, 3 864 kanji choisis sur des critères publics (JIS niveau 1, mots courants de JMdict, listes OpenJLPT). Commande : `contenu traces`. L'extrait `apps/pwa/src/traces/kanji.json` garde la même licence.

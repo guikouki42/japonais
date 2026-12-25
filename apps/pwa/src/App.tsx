@@ -5,12 +5,13 @@ import { EcranDiagnostic } from "./EcranDiagnostic";
 import { EcranEtude } from "./EcranEtude";
 import { EcranPaquets } from "./EcranPaquets";
 import { EcranSuivi } from "./EcranSuivi";
+import { EcranTracer } from "./EcranTracer";
 import { EcranReglages } from "./EcranReglages";
 import { ajouterErreur } from "./journal-erreurs";
 import { fichierJson, messageErreur, partagerOuTelecharger } from "./outils";
 
-type Onglet = "etude" | "suivi" | "paquets" | "reglages";
-const ONGLETS: { id: Onglet; titre: string }[] = [{ id: "etude", titre: "Étudier" }, { id: "suivi", titre: "Suivi" }, { id: "paquets", titre: "Paquets" }, { id: "reglages", titre: "Réglages" }];
+type Onglet = "etude" | "tracer" | "suivi" | "paquets" | "reglages";
+const ONGLETS: { id: Onglet; titre: string }[] = [{ id: "etude", titre: "Étudier" }, { id: "tracer", titre: "Tracer" }, { id: "suivi", titre: "Suivi" }, { id: "paquets", titre: "Paquets" }, { id: "reglages", titre: "Réglages" }];
 
 export function App() {
   const [base, setBase] = useState<Base | null>(null);
@@ -37,7 +38,8 @@ export function App() {
         {erreur
           ? <BaseIllisible message={erreur} />
           : !base ? <p>Ouverture…</p>
-          : onglet === "etude" ? <EcranEtude base={base} surSeance={setEnSeance} versPaquets={() => setOnglet("paquets")} versReglages={() => setOnglet("reglages")} />
+          : onglet === "etude" ? <EcranEtude base={base} surSeance={setEnSeance} versPaquets={() => setOnglet("paquets")} versReglages={() => setOnglet("reglages")} versTracer={() => { setOnglet("tracer"); scrollTo(0, 0); }} />
+          : onglet === "tracer" ? <EcranTracer base={base} />
           : onglet === "suivi" ? <EcranSuivi base={base} />
           : onglet === "paquets" ? <EcranPaquets base={base} />
           : <EcranReglages base={base} />}

@@ -6,6 +6,6 @@
     "jsx": "react-jsx", "jsxImportSource": "preact",
     "types": ["vite/client"]
   },
-  "include": ["src"],
+  "include": ["src/**/*.json", "src"],
   "references": [{ "path": "../../packages/schemas" }, { "path": "../../packages/domaine" }, { "path": "../../packages/donnees" }]
 }

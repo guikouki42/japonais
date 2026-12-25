@@ -55,6 +55,7 @@ export function EcranReglages({ base }: PropsEcran) {
         <h2>Sources et licences</h2>
         <p>Les paquets de vocabulaire utilisent les fichiers <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noreferrer">JMdict</a>, propriété de l'<a href="https://www.edrdg.org/" target="_blank" rel="noreferrer">Electronic Dictionary Research and Development Group</a>, conformément à sa <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noreferrer">licence</a> (CC BY-SA 4.0). Les traductions françaises de JMdict appartiennent à leurs auteurs.</p>
         <p>Niveaux JLPT : listes de <a href="https://www.tanos.co.uk/jlpt/" target="_blank" rel="noreferrer">Jonathan Waller</a> (CC BY), via <a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noreferrer">OpenJLPT</a> (CC BY-SA 4.0). Ces niveaux ne sont pas officiels.</p>
+        <p>Ordre des traits : <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noreferrer">KanjiVG</a>, Ulrich Apel (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>). Extrait allégé, sous la même licence.</p>
       </section>
 
       <section>

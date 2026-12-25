@@ -23,3 +23,5 @@ export * from "./kana";
 export * from "./correction";
 export * from "./exercices";
 export * from "./suivi";
+export * from "./mots-perso";
+export * from "./kanji";

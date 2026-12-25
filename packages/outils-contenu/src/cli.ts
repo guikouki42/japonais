@@ -8,6 +8,7 @@
  *   contenu construire <source.json> <sortie.json> [--ids ids.json] [--registre contenu/registre-ids.txt]
  *   contenu enrichir <paquet.json> <jmdict-all.json> <sortie.json> --version X.Y.Z
  *   contenu importer-jlpt <dossier vocab> <jmdict-all.json> <sortie.json> --version X.Y.Z [--sauf paquet.json]…
+ *   contenu traces <dossier kanjivg> <sortie.json> [--kanji liste.txt]   (ordre des traits, public)
  *   contenu controler-site <dossier construit>   (refuse tout contenu de cours : le site ne publie que du code)
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from "node:fs";
@@ -20,6 +21,7 @@ import { problemesDePage, trouverContenuDeCours } from "./public";
 import { statistiques, validerContenu } from "./valider";
 import { convertirPrototype, lirePrototypeHtml } from "./convertir-prototype";
 import { construirePaquet } from "./construire";
+import { construireTraces, kanjiJisNiveau1 } from "./traces";
 
 const args = process.argv.slice(2);
 const commande = args[0];
@@ -38,6 +40,15 @@ function lirePaquet(chemin: string): Paquet {
 }
 
 switch (commande) {
+  case "traces": {
+    const [dossier, sortie] = positionnels;
+    if (!dossier || !sortie) { console.error("Usage : contenu traces <dossier kanjivg> <sortie.json> [--kanji liste.txt]"); process.exit(1); }
+    const plus = option("kanji").flatMap((f) => [...readFileSync(f, "utf8")].filter((c) => /\p{Script=Han}/u.test(c)));
+    const r = construireTraces(dossier, [...kanjiJisNiveau1(), ...plus]);
+    writeFileSync(sortie, JSON.stringify({ licence: "KanjiVG, Ulrich Apel, CC BY-SA 3.0, https://kanjivg.tagaini.net ; extrait arrondi à une décimale, même licence", traces: r.traces }));
+    console.log(`${Object.keys(r.traces).length} kanji ; absents de KanjiVG : ${r.manquants.join("") || "aucun"}`);
+    break;
+  }
   case "controler-site": {
     const [dossier] = positionnels;
     if (!dossier || !existsSync(dossier)) { console.error("Dossier construit introuvable : lance d'abord npm run build."); process.exit(2); }

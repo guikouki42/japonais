@@ -43,6 +43,7 @@ export default defineConfig({
         ],
       },
       workbox: { globPatterns: ["**/*.{js,css,html,png,svg,webmanifest}", "assets/{inter,noto-sans-jp}-*.woff2"],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024, // ordre des traits : 2,9 Mo, 1 Mo compressé,
         // La police n'est téléchargée que si elle est affichée, puis reste disponible hors ligne.
         runtimeCaching: [{ urlPattern: ({ request }) => request.destination === "font", handler: "CacheFirst", options: { cacheName: "polices" } }],
       },

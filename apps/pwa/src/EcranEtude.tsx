@@ -9,7 +9,7 @@ import { decalageLocal, messageErreur, type PropsEcran } from "./outils";
 interface Element { def: CarteDef; presentee: boolean; passage: number }
 interface Bilan { justes: number; fausses: number; auto: number; ratees: Map<string, string> }
 
-export function EcranEtude({ base, surSeance, versPaquets, versReglages }: PropsEcran & { surSeance: (enCours: boolean) => void; versPaquets: () => void; versReglages: () => void }) {
+export function EcranEtude({ base, surSeance, versPaquets, versReglages, versTracer }: PropsEcran & { surSeance: (enCours: boolean) => void; versPaquets: () => void; versReglages: () => void; versTracer: () => void }) {
   const [d, setD] = useState<DonneesEtude | null>(null);
   const [erreur, setErreur] = useState("");
   const [file, setFile] = useState<Element[] | null>(null);
@@ -119,6 +119,7 @@ export function EcranEtude({ base, surSeance, versPaquets, versReglages }: Props
           {bilan.justes + bilan.fausses > 0 && <p>Exercices corrigés : {bilan.justes} juste{bilan.justes > 1 ? "s" : ""}, {bilan.fausses} fausse{bilan.fausses > 1 ? "s" : ""}</p>}
           {bilan.auto > 0 && <p>Cartes que tu as notées toi-même : {bilan.auto}</p>}
           {bilan.ratees.size > 0 && <p>À retravailler : <span lang="ja">{[...bilan.ratees.values()].slice(0, 8).join("、")}</span></p>}
+          <button class="large" onClick={versTracer}>S'entraîner à tracer les kanji</button>
         </div>
       )}
       {d.sauvegarder && <div class="bloc"><p>Pense à sauvegarder ta progression : elle n'existe que sur cet appareil.</p><button onClick={versReglages}>Sauvegarder</button></div>}

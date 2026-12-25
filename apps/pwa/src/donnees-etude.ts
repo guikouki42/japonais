@@ -1,10 +1,10 @@
 /** Tout ce qu'une séance doit lire dans la base, chargé une fois (les règles sont dans `@japonais/domaine`). */
 import type { Base } from "@japonais/donnees";
 import {
-  ambiguiteEtudiee, composerFile, estLexeme, notionsEtudiees, indexerTrous, JOUR, motsDeMemeGlose, reussiteRecente, NOUVELLES_PAR_JOUR, sauvegardeConseillee, sourcesDeNouveautes, TAILLES,
-  type EtatCarte, type FileSeance, type ModeSeance, type Source, type SurchargeEffective,
+  ambiguiteEtudiee, completerAmbiguite, composerFile, lireMotsPerso, estLexeme, notionsEtudiees, indexerTrous, JOUR, motsDeMemeGlose, reussiteRecente, NOUVELLES_PAR_JOUR, sauvegardeConseillee, sourcesDeNouveautes, TAILLES,
+  type EntreeMotPerso, type EtatCarte, type FileSeance, type ModeSeance, type Source, type SurchargeEffective,
 } from "@japonais/domaine";
-import type { Grammaire, Lexeme, Phrase, Relation, Unite } from "@japonais/schemas";
+import type { Grammaire, Lexeme, Notion, Phrase, Relation, Unite } from "@japonais/schemas";
 import { CLE_SAUVEGARDE, decalageLocal } from "./outils";
 
 export type Surcharge = Partial<Omit<SurchargeEffective, "cartes_suspendues">> & { cartes_suspendues?: string[] };
@@ -27,6 +27,8 @@ export interface DonneesEtude {
   nouvelles_par_jour: number;
   decoder_partout: boolean;
   a_etudier: Set<string>;
+  /** Mots ajoutés par l'utilisateur (déjà présents dans `lexemes`). */
+  perso: EntreeMotPerso[];
   proches: (a: string, b: string) => boolean;
   file: FileSeance;
   sauvegarder: boolean;
@@ -37,9 +39,11 @@ export interface DonneesEtude {
 export const CLE_ETUDIER = "a_etudier:";
 
 export async function chargerEtude(base: Base): Promise<DonneesEtude> {
-  const [notions, parcours, relations, etats, ambigu, reglages, brutes] = await Promise.all([
+  const [installees, parcours, relations, etats, ambigu_paquets, reglages, brutes] = await Promise.all([
     base.toutesLesNotions(), base.tousLesParcours(), base.toutesLesRelations(), base.tousLesEtats(), base.ambiguite(), base.lireReglages(), base.lireSurcharges(),
   ]);
+  const perso = lireMotsPerso(reglages);
+  const notions: Notion[] = [...installees, ...perso.map((p) => p.mot)];
   const surcharges = brutes as Map<string, Surcharge>;
   const lexemes = new Map<string, Lexeme>();
   const grammaires = new Map<string, Grammaire>();
@@ -49,6 +53,7 @@ export async function chargerEtude(base: Base): Promise<DonneesEtude> {
     else if (n.type === "grammaire") grammaires.set(n.id, n);
     else if (n.type === "phrase") phrases.push(n);
   }
+  const ambigu = completerAmbiguite(ambigu_paquets, lexemes.values(), perso.map((p) => p.mot));
   const sources = sourcesDeNouveautes(notions, parcours);
   const choisir = (type: Source["type"], cle: string) => {
     const voulue = reglages.get(cle);
@@ -79,5 +84,5 @@ export async function chargerEtude(base: Base): Promise<DonneesEtude> {
     suspendues: new Set([...surcharges.values()].flatMap((s) => s.cartes_suspendues ?? [])),
     decoder_partout, nouvelles_par_jour, taille: TAILLES[mode], maintenant, decalage_min: decalageLocal(),
   });
-  return { lexemes, grammaires, phrases, relations, trous, ambigu, ambigu_etudie: ambiguiteEtudiee(ambigu, notionsEtudiees(etats)), etats, surcharges, sources, source, source_grammaire, mode, nouvelles_par_jour, decoder_partout, a_etudier, proches, file, sauvegarder, reglages, unites: parcours.flatMap((p) => p.unites) };
+  return { lexemes, grammaires, phrases, relations, trous, ambigu, ambigu_etudie: ambiguiteEtudiee(ambigu, notionsEtudiees(etats)), etats, surcharges, sources, source, source_grammaire, mode, nouvelles_par_jour, decoder_partout, a_etudier, perso, proches, file, sauvegarder, reglages, unites: parcours.flatMap((p) => p.unites) };
 }
